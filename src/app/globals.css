@@ -1,26 +1,206 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Grabit theme
+   Tokens come from docs/04-ui-ux-design.md. shadcn's semantic slots
+   (background, primary, muted, …) are mapped onto the Grabit palette so every
+   shadcn component inherits the brand without per-usage overrides.
+   --------------------------------------------------------------------------- */
 
 @theme inline {
+  /* shadcn slots */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Grabit core palette */
+  --color-ink: #101418;
+  --color-ink-700: #2a3138;
+  --color-ink-500: #5b646d;
+  --color-ink-300: #9aa3ab;
+  --color-line: #e3ded3;
+  --color-paper: #fbfaf7;
+  --color-paper-200: #f2efe8;
+  --color-surface: #ffffff;
+
+  /* Grab Green is also mapped to --primary below */
+  --color-primary-dark: #0a4d36;
+  --color-primary-tint: #e4f2ec;
+
+  /* Signal Lime — kept as `brand` so shadcn's own `accent`
+     (its subtle hover token) is not hijacked */
+  --color-brand: #d7f27a;
+  --color-brand-dark: #b9d94f;
+
+  --color-clay: #c75b39;
+  --color-clay-700: #a8452a;
+  --color-clay-tint: #f7eae4;
+
+  /* Semantic */
+  --color-success: #15803d;
+  --color-success-tint: #e7f4eb;
+  --color-warning: #a16207;
+  --color-warning-tint: #fbf2df;
+  --color-danger: #b91c1c;
+  --color-danger-tint: #fbe9e9;
+  --color-info: #1d4ed8;
+  --color-info-tint: #e8edfd;
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --text-display-xl: clamp(2.25rem, 1.2rem + 4.2vw, 3.75rem);
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-xl--font-weight: 800;
+
+  --text-display-lg: clamp(2rem, 1.3rem + 2.6vw, 3rem);
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-lg--font-weight: 800;
+
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.5vw, 2.375rem);
+  --text-display-md--line-height: 1.16;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-md--font-weight: 700;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+
+  /* Radius — docs §4.2: sm 4px, md 10px, lg 18px */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+  --radius-4xl: 9999px;
+
+  /* Elevation — borders first, shadow only as a hover affordance */
+  --shadow-sm: 0 1px 2px rgb(16 20 24 / 0.06);
+  --shadow-md: 0 6px 16px -4px rgb(16 20 24 / 0.1);
+  --shadow-lg: 0 18px 40px -12px rgb(16 20 24 / 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.625rem;
+
+  --background: #fbfaf7; /* paper */
+  --foreground: #101418; /* ink */
+  --card: #ffffff; /* surface */
+  --card-foreground: #101418;
+  --popover: #ffffff;
+  --popover-foreground: #101418;
+
+  --primary: #0f6e4c; /* Grab Green */
+  --primary-foreground: #ffffff;
+
+  --secondary: #f2efe8; /* paper-200 */
+  --secondary-foreground: #101418;
+
+  --muted: #f2efe8;
+  --muted-foreground: #5b646d; /* ink-500 */
+
+  /* shadcn's `accent` is its subtle hover surface, not Signal Lime */
+  --accent: #f2efe8;
+  --accent-foreground: #101418;
+
+  --destructive: #b91c1c;
+  --border: #e3ded3; /* line */
+  --input: #e3ded3;
+  --ring: #d7f27a; /* focus ring is Signal Lime */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+
+  /* Every interactive element gets a visible lime ring on an ink inner ring,
+     so focus reads on both light and dark surfaces. docs/04 §10 */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-background;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --------------------------------------------------------------------------
+   Signature motifs — docs/04 §5
+   -------------------------------------------------------------------------- */
+
+/* Motif #1 — the Grab Tag price chip, notched on its left edge. */
+@utility grab-tag {
+  clip-path: polygon(0.625rem 0, 100% 0, 100% 100%, 0.625rem 100%, 0 50%);
+}
+
+@utility grab-tag-hole {
+  display: block;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 9999px;
+  background-color: rgb(16 20 24 / 0.35);
+}
+
+/* Section eyebrow / stamp label. */
+@utility text-overline {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Motif #5 — 2% monochrome grain, used only on the hero and ink bands. */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+
+/* Thin ink rule used to separate dark sections. */
+@utility border-ink-hairline {
+  border-color: var(--color-ink);
+  border-width: 1.5px;
 }
