@@ -15,6 +15,8 @@ export const mainNav: NavItem[] = [
   { label: "Explore listings", href: "/listings" },
   { label: "Categories", href: "/categories" },
   { label: "How it works", href: "/#how-it-works" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const footerNav: NavSection[] = [
@@ -30,7 +32,7 @@ export const footerNav: NavSection[] = [
   {
     title: "Support",
     items: [
-      { label: "Help centre", href: "/contact" },
+      { label: "About us", href: "/about" },
       { label: "Contact us", href: "/contact" },
       { label: "Buyer protection", href: "/#trust" },
       { label: "Terms & privacy", href: "/terms" },
@@ -46,6 +48,15 @@ export const footerNav: NavSection[] = [
     ],
   },
 ];
+
+/**
+ * Placeholder contact details — no mailbox or office exists yet. The
+ * `.example` domain guarantees nothing is sent to a real stranger.
+ */
+export const contactDetails = {
+  email: "support@grabit.example",
+  location: "Dhaka, Bangladesh",
+} as const;
 
 export const socialLinks = [
   { label: "X", href: "#" },

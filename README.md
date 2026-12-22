@@ -2,7 +2,7 @@
 
 The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned goods.
 
-> **Scope of this build:** homepage, browse and listing detail pages, sign-in and
+> **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboard shells and a light/dark theme.
 > Checkout, payments, the full dashboards and the AI assistant are specified in
 > [`../docs/`](../docs) but not built yet.
@@ -290,10 +290,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ## Not implemented
 
+The contact form is **interface only** (docs/05 §10): it validates, then says the
+message was not sent. The contact address is a `.example` placeholder in
+`src/config/site.ts`.
+
 The Express API is not part of this app: listings, categories and reviews load
 from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
 
 The wishlist heart does nothing · the newsletter field is interface only · social
 links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
-*Grab it* leads), `/categories/*`, `/become-seller`, the dashboard sub-pages,
+*Grab it* leads), `/become-seller`, the dashboard sub-pages,
 `/terms` and `/forgot-password` are not built, so those links 404.

@@ -40,7 +40,14 @@ export const DEFAULT_SORT: SortValue = "newest";
 export const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 48;
 
+/** Pins Browse to one category page: fixed category, its own base URL. */
+export interface ListingScope {
+  basePath: string;
+  categoryId: string;
+}
+
 export interface ListingFilters {
+  scope?: ListingScope;
   search: string;
   category: string;
   minPrice: number | null;
@@ -95,7 +102,10 @@ function isCondition(value: string): value is ListingCondition {
  * results oddly, never crash the page. Unknown sorts and conditions are
  * dropped, and an inverted price range is corrected rather than rejected.
  */
-export function parseListingFilters(params: RawSearchParams): ListingFilters {
+export function parseListingFilters(
+  params: RawSearchParams,
+  scope?: ListingScope,
+): ListingFilters {
   let minPrice = parseMoney(firstValue(params.minPrice));
   let maxPrice = parseMoney(firstValue(params.maxPrice));
 
@@ -106,8 +116,10 @@ export function parseListingFilters(params: RawSearchParams): ListingFilters {
   const sortRaw = firstValue(params.sort);
 
   return {
+    ...(scope ? { scope } : {}),
     search: firstValue(params.search).trim(),
-    category: firstValue(params.category).trim(),
+    // In a scope the path names the category, so a ?category= is ignored.
+    category: scope ? scope.categoryId : firstValue(params.category).trim(),
     minPrice,
     maxPrice,
     condition: allValues(params.condition).filter(isCondition),
@@ -142,7 +154,7 @@ export function toListingQuery(filters: ListingFilters) {
 export function activeFilterCount(filters: ListingFilters): number {
   return (
     (filters.search ? 1 : 0) +
-    (filters.category ? 1 : 0) +
+    (filters.category && !filters.scope ? 1 : 0) +
     (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
     filters.condition.length +
     (filters.location ? 1 : 0) +
@@ -175,7 +187,7 @@ export function buildListingQueryString(
   const params = new URLSearchParams();
 
   if (next.search) params.set("search", next.search);
-  if (next.category) params.set("category", next.category);
+  if (next.category && !next.scope) params.set("category", next.category);
   if (next.minPrice !== null) params.set("minPrice", String(next.minPrice));
   if (next.maxPrice !== null) params.set("maxPrice", String(next.maxPrice));
   for (const condition of next.condition) params.append("condition", condition);
@@ -190,7 +202,8 @@ export function buildListingQueryString(
 }
 
 export function listingsHref(current: ListingFilters, patch: FilterPatch) {
-  return `/listings${buildListingQueryString(current, patch)}`;
+  const basePath = current.scope?.basePath ?? "/listings";
+  return `${basePath}${buildListingQueryString(current, patch)}`;
 }
 
 export interface ActiveChip {
@@ -215,7 +228,7 @@ export function activeFilterChips(
     });
   }
 
-  if (filters.category) {
+  if (filters.category && !filters.scope) {
     chips.push({
       key: "category",
       label: categoryName ?? "Category",

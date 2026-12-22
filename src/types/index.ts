@@ -25,6 +25,8 @@ export interface CategorySummary {
   description: string;
   /** Approved listings currently in this category. */
   listingCount: number;
+  image?: string;
+  isActive?: boolean;
 }
 
 export interface SellerSummary {

@@ -26,7 +26,7 @@ export function Navbar() {
         <form
           action="/listings"
           role="search"
-          className="ml-auto hidden max-w-xs flex-1 md:block"
+          className="ml-auto hidden max-w-xs flex-1 md:block lg:hidden xl:block"
         >
           <label htmlFor="navbar-search" className="sr-only">
             Search listings
@@ -46,11 +46,11 @@ export function Navbar() {
           </div>
         </form>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <div className="ml-auto flex items-center gap-2 md:ml-0 lg:ml-auto xl:ml-0">
           <Link
             href="/listings"
             aria-label="Search listings"
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden lg:inline-flex xl:hidden")}
           >
             <Search className="size-5" aria-hidden="true" />
           </Link>

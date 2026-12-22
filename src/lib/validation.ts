@@ -91,3 +91,14 @@ export function validateConfirmPassword(
   if (password !== confirm) return "Passwords do not match";
   return undefined;
 }
+
+export const MESSAGE_MIN = 10;
+export const MESSAGE_MAX = 1000;
+
+export function validateMessage(value: string): string | undefined {
+  const length = value.trim().length;
+  if (length === 0) return "Write your message";
+  if (length < MESSAGE_MIN) return `Add a little more — at least ${MESSAGE_MIN} characters`;
+  if (length > MESSAGE_MAX) return `Keep it to ${MESSAGE_MAX} characters or fewer`;
+  return undefined;
+}

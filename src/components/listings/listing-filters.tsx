@@ -60,11 +60,14 @@ export function ListingFilters({
 
   return (
     <div className={cn("flex flex-col gap-8", className)}>
-      <CategoryFilter
-        categories={categories}
-        selected={filters.category}
-        onChange={(category) => apply({ category })}
-      />
+      {/* On a category page the category is the page, not a filter. */}
+      {filters.scope ? null : (
+        <CategoryFilter
+          categories={categories}
+          selected={filters.category}
+          onChange={(category) => apply({ category })}
+        />
+      )}
 
       <PriceFilter
         key={`price-${filters.minPrice}-${filters.maxPrice}`}

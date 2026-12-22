@@ -1,16 +1,13 @@
-import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
 
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { CategoryGridSkeleton } from "@/components/feedback/skeletons";
+import { CategoryGrid } from "@/components/shared/category-card";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { categoriesService } from "@/lib/api";
-import { categoryIconFor } from "@/data/categories";
 
 import type { CategorySummary } from "@/types";
-
-const numberFormatter = new Intl.NumberFormat("en-BD");
 
 function SectionShell({ children }: { children: React.ReactNode }) {
   return (
@@ -34,36 +31,6 @@ export function CategorySectionFallback() {
     <SectionShell>
       <CategoryGridSkeleton count={8} />
     </SectionShell>
-  );
-}
-
-function CategoryGrid({ categories }: { categories: CategorySummary[] }) {
-  return (
-    <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-      {categories.map(({ id, name, slug, description, listingCount }) => {
-        const Icon = categoryIconFor(slug);
-
-        return (
-          <li key={id}>
-            <Link
-              href={`/categories/${slug}`}
-              className="group flex h-full flex-col rounded-md border border-line bg-surface p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md sm:p-6"
-            >
-              <span className="grid size-11 place-items-center rounded-full bg-primary-tint text-primary transition-colors group-hover:bg-band group-hover:text-brand">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-
-              <h3 className="mt-4 font-display text-lg font-bold text-ink">{name}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-ink-500">{description}</p>
-
-              <span className="mt-auto pt-4 font-mono text-xs tabular-nums text-ink-500">
-                {numberFormatter.format(listingCount)} listings
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -109,7 +76,7 @@ export async function CategorySection() {
 
   return (
     <SectionShell>
-      <CategoryGrid categories={categories} />
+      <CategoryGrid categories={categories} className="mt-10" />
     </SectionShell>
   );
 }

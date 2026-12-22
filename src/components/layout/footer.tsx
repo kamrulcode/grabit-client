@@ -1,23 +1,10 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/shared/logo";
-import {
-  FacebookMark,
-  InstagramMark,
-  LinkedInMark,
-  XMark,
-} from "@/components/shared/social-icons";
+import { SocialLinks } from "@/components/shared/social-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { footerNav, siteConfig } from "@/config/site";
-
-/** Placeholder social links — no accounts are connected yet. */
-const socials = [
-  { label: "Grabit on X", href: "#", Icon: XMark },
-  { label: "Grabit on Facebook", href: "#", Icon: FacebookMark },
-  { label: "Grabit on Instagram", href: "#", Icon: InstagramMark },
-  { label: "Grabit on LinkedIn", href: "#", Icon: LinkedInMark },
-];
 
 export function Footer() {
   return (
@@ -30,19 +17,7 @@ export function Footer() {
               {siteConfig.description}
             </p>
 
-            <ul className="mt-6 flex items-center gap-2">
-              {socials.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    aria-label={label}
-                    className="grid size-10 place-items-center rounded-full border border-band-foreground/20 text-band-foreground/80 transition-colors hover:border-brand hover:text-brand"
-                  >
-                    <Icon className="size-4" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <SocialLinks tone="inverted" className="mt-6" />
           </div>
 
           {/*

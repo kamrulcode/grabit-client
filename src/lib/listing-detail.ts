@@ -5,13 +5,7 @@ import type { ListingStatus } from "@/types";
  * Next.js so they can be tested on their own.
  */
 
-/**
- * The id comes straight from the URL and is interpolated into an API path, so
- * anything that could change that path is treated as "no such listing".
- */
-export function isPlausibleListingId(id: string): boolean {
-  return /^[A-Za-z0-9_-]{1,64}$/.test(id);
-}
+export { isSafePathSegment as isPlausibleListingId } from "@/lib/path";
 
 /**
  * Statuses a visitor may see. The API already 404s the rest for the public;

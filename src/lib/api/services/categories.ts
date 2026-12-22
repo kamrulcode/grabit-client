@@ -36,6 +36,8 @@ export function toCategorySummary(input: ApiCategory): CategorySummary {
     slug: input.slug,
     description: input.description ?? "",
     listingCount: input.listingCount ?? 0,
+    ...(input.image ? { image: input.image } : {}),
+    isActive: input.isActive,
   };
 }
 
