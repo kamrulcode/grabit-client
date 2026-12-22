@@ -3,11 +3,11 @@ import { Search } from "lucide-react";
 
 import { AuthNavActions } from "@/components/auth/auth-nav-actions";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { NavLinks } from "@/components/layout/nav-links";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { mainNav } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -16,23 +16,18 @@ export function Navbar() {
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Logo className="shrink-0" />
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:bg-secondary hover:text-ink"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <NavLinks />
 
-        {/* Search entry point. Submitting is not wired up yet. */}
-        <div className="ml-auto hidden max-w-xs flex-1 md:block">
+        {/*
+          A plain GET form to /listings. The browse page reads `?search=`
+          from the URL (docs/05 §5), so this works the moment that route
+          lands — and degrades to a normal navigation without JavaScript.
+        */}
+        <form
+          action="/listings"
+          role="search"
+          className="ml-auto hidden max-w-xs flex-1 md:block"
+        >
           <label htmlFor="navbar-search" className="sr-only">
             Search listings
           </label>
@@ -43,12 +38,13 @@ export function Navbar() {
             />
             <Input
               id="navbar-search"
+              name="search"
               type="search"
               placeholder="Search listings"
               className="h-10 pl-9"
             />
           </div>
-        </div>
+        </form>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link

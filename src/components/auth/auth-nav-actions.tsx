@@ -2,18 +2,40 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import {
+  ClipboardList,
+  LayoutDashboard,
+  Package,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { UserMenu, initialsFor, type MenuUser } from "@/components/auth/user-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
-import { signOut, useSession } from "@/lib/auth-client";
 import { clearAccessToken, setSessionExpiredHandler } from "@/lib/api/token";
+import { signOut, useSession } from "@/lib/auth-client";
+import { accountMenuFor, type AccountMenuItemId } from "@/lib/auth-routing";
 import { cn } from "@/lib/utils";
 
+const ICONS: Record<AccountMenuItemId, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  listings: Package,
+  orders: ClipboardList,
+  profile: Settings,
+};
+
 /**
- * Session-aware header actions: Log in / Start selling when signed out, the
- * user's first name (linking to the dashboard) and Sign out when a session
- * exists. Session state comes from Better Auth's httpOnly cookie, so it
- * survives reloads (docs/09 §5.2).
+ * Session-aware header actions (docs/04 §6.6).
+ *
+ * Signed out: Log in + Start selling.
+ * Signed in: the avatar dropdown on desktop, and the same role-resolved
+ * entries expanded in place inside the mobile drawer — a nested dropdown
+ * inside a drawer is awkward on touch, so the items are listed flat there.
+ *
+ * Session state comes from Better Auth's httpOnly cookie, so it survives
+ * reloads (docs/09 §5.2).
  */
 export function AuthNavActions({
   variant = "desktop",
@@ -30,18 +52,57 @@ export function AuthNavActions({
     });
   }, []);
 
+  const user = session?.user as MenuUser | undefined;
+
   if (variant === "mobile") {
-    if (isPending) return null;
-    if (session?.user) {
+    // Reserve the footer's height so the drawer does not jump once the
+    // session resolves.
+    if (isPending) {
+      return <span className="block h-24" aria-hidden="true" />;
+    }
+
+    if (user) {
+      const items = accountMenuFor(user);
+
       return (
-        <>
-          <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
-            Dashboard
-          </Link>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <Avatar className="size-10">
+              {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+              <AvatarFallback className="bg-primary-tint text-xs font-semibold text-primary">
+                {initialsFor(user.name, user.email)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink">
+                {user.name?.trim() || "Your account"}
+              </p>
+              <p className="truncate text-xs text-ink-500">{user.email}</p>
+            </div>
+          </div>
+
+          <ul className="flex flex-col gap-1">
+            {items.map((item) => {
+              const Icon = ICONS[item.id];
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-secondary"
+                  >
+                    <Icon className="size-4 text-ink-500" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
           <SignOutButton className="w-full" />
-        </>
+        </div>
       );
     }
+
     return (
       <>
         <Link href="/login" className={buttonVariants({ variant: "outline" })}>
@@ -54,26 +115,13 @@ export function AuthNavActions({
     );
   }
 
+  // Desktop. Reserve the avatar's footprint so the header does not shift.
   if (isPending) {
-    return <span className="hidden h-9 w-36 sm:block" aria-hidden="true" />;
+    return <span className="size-11 shrink-0" aria-hidden="true" />;
   }
 
-  if (session?.user) {
-    const firstName = session.user.name?.trim().split(/\s+/)[0] ?? "Dashboard";
-    return (
-      <>
-        <Link
-          href="/dashboard"
-          className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "hidden sm:inline-flex",
-          )}
-        >
-          {firstName}
-        </Link>
-        <SignOutButton className="hidden sm:inline-flex" />
-      </>
-    );
+  if (user) {
+    return <UserMenu user={user} />;
   }
 
   return (

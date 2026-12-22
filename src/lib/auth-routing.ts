@@ -47,3 +47,65 @@ export function postAuthDestination(
 ): string {
   return safeNextPath(next) ?? "/dashboard";
 }
+
+export type AccountMenuItemId =
+  | "dashboard"
+  | "listings"
+  | "orders"
+  | "profile";
+
+export interface AccountMenuItem {
+  id: AccountMenuItemId;
+  label: string;
+  href: string;
+}
+
+/**
+ * The avatar dropdown's contents — docs/04 §6.6:
+ * Dashboard (role-specific) · My Listings (sellers only) · My Orders ·
+ * Profile Settings · Log out. Sign-out is an action, not a link, so the
+ * component renders it separately.
+ *
+ * Every entry is role-resolved here rather than in JSX, so the navbar and
+ * the mobile drawer cannot drift apart.
+ */
+export function accountMenuFor(user: SessionUserLike): AccountMenuItem[] {
+  const items: AccountMenuItem[] = [
+    { id: "dashboard", label: "Dashboard", href: dashboardPathFor(user) },
+  ];
+
+  if (user.role === "seller") {
+    // Sellers only. A pending seller still sees the link; the route itself
+    // renders the status gate, which is a clearer answer than hiding it.
+    items.push({
+      id: "listings",
+      label: "My listings",
+      href: "/dashboard/seller/listings",
+    });
+  }
+
+  if (user.role === "admin") {
+    items.push({ id: "orders", label: "All orders", href: "/dashboard/admin/orders" });
+    return items;
+  }
+
+  items.push({
+    id: "orders",
+    label: user.role === "seller" ? "My purchases" : "My orders",
+    href:
+      user.role === "seller"
+        ? "/dashboard/seller/purchases"
+        : "/dashboard/user/orders",
+  });
+
+  items.push({
+    id: "profile",
+    label: "Profile settings",
+    href:
+      user.role === "seller"
+        ? "/dashboard/seller/profile"
+        : "/dashboard/user/profile",
+  });
+
+  return items;
+}

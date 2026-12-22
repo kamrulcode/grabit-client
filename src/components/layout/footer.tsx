@@ -45,6 +45,15 @@ export function Footer() {
             </ul>
           </div>
 
+          {/*
+            docs/04 §6.6 asks for these to collapse into an accordion on
+            mobile. A no-JS <details> version was tried and reverted: Chrome
+            now hides details content with `content-visibility` on
+            ::details-content, which a child's `display` cannot override, so
+            the columns disappeared at desktop widths too. Plain stacked
+            columns are correct at every breakpoint; revisit with the shadcn
+            Accordion if the collapse is wanted.
+          */}
           {footerNav.map((section) => (
             <nav key={section.title} aria-labelledby={`footer-${section.title}`}>
               <h2
@@ -53,6 +62,7 @@ export function Footer() {
               >
                 {section.title}
               </h2>
+
               <ul className="mt-4 flex flex-col gap-3">
                 {section.items.map((item) => (
                   <li key={`${section.title}-${item.label}`}>
