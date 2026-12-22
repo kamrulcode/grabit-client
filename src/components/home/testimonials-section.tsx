@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Quote, Star } from "lucide-react";
+import { Quote } from "lucide-react";
 
 import { TestimonialCardSkeleton } from "@/components/feedback/skeletons";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { StarRating } from "@/components/shared/star-rating";
 import { reviewsService, type Testimonial } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
 const TESTIMONIAL_LIMIT = 3;
 
@@ -37,23 +37,6 @@ export function TestimonialsSectionFallback() {
   );
 }
 
-function Rating({ value }: { value: number }) {
-  return (
-    <p className="flex items-center gap-0.5" aria-label={`Rated ${value} out of 5`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          aria-hidden="true"
-          className={cn(
-            "size-4",
-            i < value ? "fill-brand-dark text-brand-dark" : "text-line",
-          )}
-        />
-      ))}
-    </p>
-  );
-}
-
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
     <figure className="flex h-full flex-col rounded-md border border-line bg-surface p-6">
@@ -63,7 +46,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
         strokeWidth={2.5}
       />
 
-      <Rating value={testimonial.rating} />
+      <StarRating value={testimonial.rating} />
 
       <blockquote className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-ink-700">
         <p className="line-clamp-5">{testimonial.comment}</p>

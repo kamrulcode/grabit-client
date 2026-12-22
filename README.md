@@ -2,7 +2,10 @@
 
 The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned goods.
 
-> **Scope of this build: the homepage plus the sign-in and sign-up screens, and a site-wide light/dark theme.** The auth pages are **UI only** — they validate input and show a toast, and nothing more. Real authentication, the API, dashboards, search, wishlist, payments and the AI assistant are documented in [`../docs/`](../docs) but are **not** implemented. Buttons and links that point at unbuilt routes are visual placeholders.
+> **Scope of this build:** homepage, browse and listing detail pages, sign-in and
+> sign-up with Better Auth, role-guarded dashboard shells and a light/dark theme.
+> Checkout, payments, the full dashboards and the AI assistant are specified in
+> [`../docs/`](../docs) but not built yet.
 
 ---
 
@@ -287,11 +290,10 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ## Not implemented
 
-**No authentication of any kind.** No Better Auth, no API calls, no JWT, no
-sessions, no email verification — the auth forms validate input and show a toast,
-nothing else.
+The Express API is not part of this app: listings, categories and reviews load
+from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
 
-Search submits nowhere · the wishlist heart does nothing · the newsletter field is
-interface only · social links point at `#` · *Forgot password* is a UI link only ·
-*Remember me* is not persisted · `/listings`, `/categories/*`, `/become-seller`,
+The wishlist heart does nothing · the newsletter field is interface only · social
+links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
+*Grab it* leads), `/categories/*`, `/become-seller`, the dashboard sub-pages,
 `/terms` and `/forgot-password` are not built, so those links 404.

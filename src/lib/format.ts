@@ -50,3 +50,28 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
 
   return "just now";
 }
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
+
+const monthFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
+
+/** ISO timestamp → `"3 Oct 2026"`; empty string if unparseable. */
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : dateFormatter.format(date);
+}
+
+/** ISO timestamp → `"October 2026"`, for "member since". */
+export function formatMonthYear(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : monthFormatter.format(date);
+}
