@@ -55,6 +55,17 @@ export interface Listing {
   seller: SellerSummary;
 }
 
+export interface ListingDetail extends Listing {
+  /** Every photo, cover first. `image` is the cover. */
+  images: string[];
+  /** ISO timestamp. */
+  createdAt: string;
+  categoryId: string;
+  sellerImage: string | null;
+  /** ISO timestamp; null when the API does not send it. */
+  sellerSince: string | null;
+}
+
 export interface NavItem {
   label: string;
   href: string;

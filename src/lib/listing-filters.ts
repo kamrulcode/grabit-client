@@ -47,6 +47,8 @@ export interface ListingFilters {
   maxPrice: number | null;
   condition: ListingCondition[];
   location: string;
+  /** Set by the "all listings from this seller" link on a detail page. */
+  sellerId: string;
   sort: SortValue;
   page: number;
   limit: number;
@@ -110,6 +112,7 @@ export function parseListingFilters(params: RawSearchParams): ListingFilters {
     maxPrice,
     condition: allValues(params.condition).filter(isCondition),
     location: firstValue(params.location).trim(),
+    sellerId: firstValue(params.sellerId).trim(),
     sort: isSortValue(sortRaw) ? sortRaw : DEFAULT_SORT,
     page: parsePositiveInt(firstValue(params.page), 1),
     limit: parsePositiveInt(firstValue(params.limit), DEFAULT_LIMIT, MAX_LIMIT),
@@ -128,6 +131,7 @@ export function toListingQuery(filters: ListingFilters) {
     ...(filters.maxPrice !== null ? { maxPrice: filters.maxPrice } : {}),
     ...(filters.condition.length ? { condition: filters.condition } : {}),
     ...(filters.location ? { location: filters.location } : {}),
+    ...(filters.sellerId ? { sellerId: filters.sellerId } : {}),
     sort: filters.sort,
     page: filters.page,
     limit: filters.limit,
@@ -141,7 +145,8 @@ export function activeFilterCount(filters: ListingFilters): number {
     (filters.category ? 1 : 0) +
     (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
     filters.condition.length +
-    (filters.location ? 1 : 0)
+    (filters.location ? 1 : 0) +
+    (filters.sellerId ? 1 : 0)
   );
 }
 
@@ -175,6 +180,7 @@ export function buildListingQueryString(
   if (next.maxPrice !== null) params.set("maxPrice", String(next.maxPrice));
   for (const condition of next.condition) params.append("condition", condition);
   if (next.location) params.set("location", next.location);
+  if (next.sellerId) params.set("sellerId", next.sellerId);
   if (next.sort !== DEFAULT_SORT) params.set("sort", next.sort);
   if (next.page > 1) params.set("page", String(next.page));
   if (next.limit !== DEFAULT_LIMIT) params.set("limit", String(next.limit));
@@ -249,6 +255,14 @@ export function activeFilterChips(
       key: "location",
       label: filters.location,
       remove: { location: "" },
+    });
+  }
+
+  if (filters.sellerId) {
+    chips.push({
+      key: "seller",
+      label: "One seller",
+      remove: { sellerId: "" },
     });
   }
 

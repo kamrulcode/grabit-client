@@ -358,6 +358,7 @@ export function ClearFiltersButton({
             maxPrice: null,
             condition: [],
             location: "",
+            sellerId: "",
           }),
           { scroll: false },
         )

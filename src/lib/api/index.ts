@@ -27,14 +27,19 @@ export type {
   CategoryQuery,
 } from "@/lib/api/services/categories";
 
-export { reviewsService, toTestimonial } from "@/lib/api/services/reviews";
+export {
+  reviewsService,
+  toReviewSummary,
+  toTestimonial,
+} from "@/lib/api/services/reviews";
 export type {
   ApiReview,
   ReviewQuery,
+  ReviewSummaryData,
   Testimonial,
 } from "@/lib/api/services/reviews";
 
-export { listingsService, toListing } from "@/lib/api/services/listings";
+export { listingsService, toListing, toListingDetail } from "@/lib/api/services/listings";
 export type {
   ApiListing,
   CreateListingInput,

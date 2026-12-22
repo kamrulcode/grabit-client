@@ -3,7 +3,12 @@ import { endpoints } from "@/lib/api/endpoints";
 import type { PaginatedResult, PaginationQuery, RequestOptions } from "@/lib/api/types";
 import { formatRelativeTime, poishaToTaka } from "@/lib/format";
 
-import type { Listing, ListingCondition, ListingStatus } from "@/types";
+import type {
+  Listing,
+  ListingCondition,
+  ListingDetail,
+  ListingStatus,
+} from "@/types";
 
 type ReadOptions = Omit<RequestOptions, "method" | "body" | "query">;
 
@@ -30,6 +35,8 @@ export interface ApiListing {
     ratingAvg?: number;
     ratingCount?: number;
     sellerStatus?: string;
+    profileImage?: string | null;
+    createdAt?: string;
   };
 }
 
@@ -94,6 +101,17 @@ export function toListing(input: ApiListing): Listing {
   };
 }
 
+export function toListingDetail(input: ApiListing): ListingDetail {
+  return {
+    ...toListing(input),
+    images: input.images.filter(Boolean),
+    createdAt: input.createdAt,
+    categoryId: input.category._id,
+    sellerImage: input.seller.profileImage ?? null,
+    sellerSince: input.seller.createdAt ?? null,
+  };
+}
+
 async function mapList(
   result: PaginatedResult<ApiListing>,
 ): Promise<PaginatedResult<Listing>> {
@@ -120,8 +138,8 @@ export const listingsService = {
   },
 
   /** Single listing. Also increments `views` server-side. */
-  async get(id: string, options?: ReadOptions): Promise<Listing> {
-    return toListing(
+  async get(id: string, options?: ReadOptions): Promise<ListingDetail> {
+    return toListingDetail(
       await api.get<ApiListing>(endpoints.listings.detail(id), options),
     );
   },

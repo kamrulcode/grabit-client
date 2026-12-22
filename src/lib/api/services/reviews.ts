@@ -45,6 +45,36 @@ export interface ReviewQuery extends PaginationQuery {
   sellerId?: string;
 }
 
+/** Aggregate block of `GET /reviews/seller/:id` — docs/08 §9.3. */
+export interface ReviewSummaryData {
+  average: number;
+  count: number;
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+}
+
+export function toReviewSummary(input: unknown): ReviewSummaryData | null {
+  if (!input || typeof input !== "object") return null;
+  const raw = input as Record<string, unknown>;
+  if (typeof raw.average !== "number" || typeof raw.count !== "number") {
+    return null;
+  }
+
+  const buckets = (raw.distribution ?? {}) as Record<string, unknown>;
+  const bucket = (stars: number) => Number(buckets[String(stars)] ?? 0) || 0;
+
+  return {
+    average: raw.average,
+    count: raw.count,
+    distribution: {
+      1: bucket(1),
+      2: bucket(2),
+      3: bucket(3),
+      4: bucket(4),
+      5: bucket(5),
+    },
+  };
+}
+
 export const reviewsService = {
   /**
    * Home page testimonials. The endpoint returns an empty array rather than
@@ -59,11 +89,17 @@ export const reviewsService = {
     return result.data.map(toTestimonial);
   },
 
-  /** Public reviews for one seller, used by the listing detail page later. */
-  bySeller(sellerId: string, query?: ReviewQuery, options?: ReadOptions) {
-    return api.list<ApiReview>(endpoints.reviews.bySeller(sellerId), {
-      ...options,
-      query: { ...query },
-    });
+  /** One page of a seller's public reviews, newest first. */
+  async bySeller(sellerId: string, query?: ReviewQuery, options?: ReadOptions) {
+    const result = await api.list<ApiReview>(
+      endpoints.reviews.bySeller(sellerId),
+      { ...options, query: { ...query } },
+    );
+
+    return {
+      reviews: result.data.map(toTestimonial),
+      summary: toReviewSummary(result.summary),
+      totalPages: result.meta.totalPages,
+    };
   },
 };
