@@ -88,7 +88,7 @@ export function HeroSection() {
                 <Link
                   key={category.id}
                   href={`/categories/${category.slug}`}
-                  className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:bg-ink hover:text-brand"
+                  className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:bg-band hover:text-brand"
                 >
                   {category.name}
                 </Link>

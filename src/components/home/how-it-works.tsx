@@ -66,7 +66,7 @@ export function HowItWorks() {
         {/* Seller side of the same story */}
         <div className="mt-6 flex flex-col gap-6 rounded-md border-[1.5px] border-ink bg-surface p-6 md:flex-row md:items-center md:justify-between lg:p-8">
           <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-ink">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-on-brand">
               <Store className="size-5" aria-hidden="true" />
             </span>
             <div className="max-w-xl">

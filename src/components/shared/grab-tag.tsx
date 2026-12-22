@@ -18,7 +18,7 @@ export function GrabTag({ price, size = "md", className }: GrabTagProps) {
   return (
     <span
       className={cn(
-        "grab-tag inline-flex items-center gap-1.5 bg-brand font-mono font-bold text-ink tabular-nums",
+        "grab-tag inline-flex items-center gap-1.5 bg-brand font-mono font-bold text-on-brand tabular-nums",
         size === "sm" && "py-1 pl-4 pr-2.5 text-xs",
         size === "md" && "py-1.5 pl-5 pr-3 text-base",
         size === "lg" && "py-2 pl-6 pr-4 text-2xl",

@@ -23,7 +23,7 @@ export function CategorySection() {
                 href={`/categories/${slug}`}
                 className="group flex h-full flex-col rounded-md border border-line bg-surface p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md sm:p-6"
               >
-                <span className="grid size-11 place-items-center rounded-full bg-primary-tint text-primary transition-colors group-hover:bg-ink group-hover:text-brand">
+                <span className="grid size-11 place-items-center rounded-full bg-primary-tint text-primary transition-colors group-hover:bg-band group-hover:text-brand">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
 

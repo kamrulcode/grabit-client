@@ -27,7 +27,7 @@ export function Logo({ markOnly = false, tone = "default", className }: LogoProp
         aria-hidden="true"
         className={cn(
           "grid size-7 shrink-0 place-items-center border-y-0 border-x-2 text-[0]",
-          inverted ? "border-paper" : "border-ink",
+          inverted ? "border-band-foreground" : "border-ink",
         )}
       >
         <span className="block size-2 rounded-full bg-brand" />
@@ -37,14 +37,14 @@ export function Logo({ markOnly = false, tone = "default", className }: LogoProp
         className={cn(
           "font-display text-xl font-extrabold tracking-tight",
           markOnly && "sr-only",
-          inverted ? "text-paper" : "text-ink",
+          inverted ? "text-band-foreground" : "text-ink",
         )}
       >
         Grabit
         <span
           className={cn(
             "font-sans text-base font-medium",
-            inverted ? "text-paper-200/60" : "text-ink-500",
+            inverted ? "text-band-foreground/60" : "text-ink-500",
           )}
         >
           .com

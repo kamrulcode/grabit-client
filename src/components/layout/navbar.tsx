@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { Logo } from "@/components/shared/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mainNav } from "@/config/site";
@@ -56,6 +57,8 @@ export function Navbar() {
           >
             <Search className="size-5" aria-hidden="true" />
           </Link>
+
+          <ThemeToggle />
 
           <Link
             href="/login"

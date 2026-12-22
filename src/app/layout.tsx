@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 
-import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
 
 import "./globals.css";
@@ -43,23 +43,25 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning is required by next-themes: its blocking script
+    // sets the class on <html> before React hydrates.
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${bricolage.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-paper">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand"
-        >
-          Skip to content
-        </a>
+      <body className="flex min-h-full flex-col bg-background">
+        <ThemeProvider>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-band focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand"
+          >
+            Skip to content
+          </a>
 
-        <Navbar />
-        <main id="main" className="flex-1">
           {children}
-        </main>
-        <Footer />
+          <Toaster position="bottom-right" />
+        </ThemeProvider>
       </body>
     </html>
   );

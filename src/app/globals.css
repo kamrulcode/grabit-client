@@ -6,13 +6,13 @@
 
 /* ---------------------------------------------------------------------------
    Grabit theme
-   Tokens come from docs/04-ui-ux-design.md. shadcn's semantic slots
-   (background, primary, muted, …) are mapped onto the Grabit palette so every
-   shadcn component inherits the brand without per-usage overrides.
+   Tokens come from docs/04-ui-ux-design.md. Every colour is declared as a
+   CSS variable in :root / .dark and only *referenced* here, so the whole site
+   — shadcn components included — flips with the theme from one place.
    --------------------------------------------------------------------------- */
 
 @theme inline {
-  /* shadcn slots */
+  /* shadcn semantic slots, mapped onto the Grabit palette */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -33,37 +33,44 @@
   --color-ring: var(--ring);
 
   /* Grabit core palette */
-  --color-ink: #101418;
-  --color-ink-700: #2a3138;
-  --color-ink-500: #5b646d;
-  --color-ink-300: #9aa3ab;
-  --color-line: #e3ded3;
-  --color-paper: #fbfaf7;
-  --color-paper-200: #f2efe8;
-  --color-surface: #ffffff;
+  --color-ink: var(--ink);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-ink-300: var(--ink-300);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-paper-200: var(--paper-200);
+  --color-surface: var(--surface);
 
-  /* Grab Green is also mapped to --primary below */
-  --color-primary-dark: #0a4d36;
-  --color-primary-tint: #e4f2ec;
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-tint: var(--primary-tint);
 
   /* Signal Lime — kept as `brand` so shadcn's own `accent`
      (its subtle hover token) is not hijacked */
-  --color-brand: #d7f27a;
-  --color-brand-dark: #b9d94f;
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  /* Text that sits ON Signal Lime. Fixed in both themes — lime stays light,
+     so its foreground must never follow `ink`. */
+  --color-on-brand: #101418;
 
-  --color-clay: #c75b39;
-  --color-clay-700: #a8452a;
-  --color-clay-tint: #f7eae4;
+  --color-clay: var(--clay);
+  --color-clay-700: var(--clay-700);
+  --color-clay-tint: var(--clay-tint);
+
+  /* Inverted band — the deliberately dark sections (footer, seller promo).
+     In dark mode it lifts slightly off the page instead of inverting. */
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
 
   /* Semantic */
-  --color-success: #15803d;
-  --color-success-tint: #e7f4eb;
-  --color-warning: #a16207;
-  --color-warning-tint: #fbf2df;
-  --color-danger: #b91c1c;
-  --color-danger-tint: #fbe9e9;
-  --color-info: #1d4ed8;
-  --color-info-tint: #e8edfd;
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
 
   /* Typography */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -99,43 +106,150 @@
   --radius-4xl: 9999px;
 
   /* Elevation — borders first, shadow only as a hover affordance */
-  --shadow-sm: 0 1px 2px rgb(16 20 24 / 0.06);
-  --shadow-md: 0 6px 16px -4px rgb(16 20 24 / 0.1);
-  --shadow-lg: 0 18px 40px -12px rgb(16 20 24 / 0.18);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
 }
 
+/* ---------------------------------------------------------------------------
+   Light theme — warm off-white paper, deep ink, Grab Green
+   --------------------------------------------------------------------------- */
 :root {
   --radius: 0.625rem;
 
-  --background: #fbfaf7; /* paper */
-  --foreground: #101418; /* ink */
-  --card: #ffffff; /* surface */
-  --card-foreground: #101418;
-  --popover: #ffffff;
-  --popover-foreground: #101418;
+  --ink: #101418;
+  --ink-700: #2a3138;
+  --ink-500: #5b646d;
+  --ink-300: #9aa3ab;
+  --line: #e3ded3;
+  --paper: #fbfaf7;
+  --paper-200: #f2efe8;
+  --surface: #ffffff;
 
-  --primary: #0f6e4c; /* Grab Green */
+  --primary: #0f6e4c;
+  --primary-dark: #0a4d36;
+  --primary-tint: #e4f2ec;
+
+  --brand: #d7f27a;
+  --brand-dark: #b9d94f;
+
+  --clay: #c75b39;
+  --clay-700: #a8452a;
+  --clay-tint: #f7eae4;
+
+  --band: #101418;
+  --band-foreground: #fbfaf7;
+
+  --success: #15803d;
+  --success-tint: #e7f4eb;
+  --warning: #a16207;
+  --warning-tint: #fbf2df;
+  --danger: #b91c1c;
+  --danger-tint: #fbe9e9;
+  --info: #1d4ed8;
+  --info-tint: #e8edfd;
+
+  --elev-sm: 0 1px 2px rgb(16 20 24 / 0.06);
+  --elev-md: 0 6px 16px -4px rgb(16 20 24 / 0.1);
+  --elev-lg: 0 18px 40px -12px rgb(16 20 24 / 0.18);
+
+  /* shadcn slots */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
   --primary-foreground: #ffffff;
-
-  --secondary: #f2efe8; /* paper-200 */
-  --secondary-foreground: #101418;
-
-  --muted: #f2efe8;
-  --muted-foreground: #5b646d; /* ink-500 */
-
+  --secondary: var(--paper-200);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-200);
+  --muted-foreground: var(--ink-500);
   /* shadcn's `accent` is its subtle hover surface, not Signal Lime */
-  --accent: #f2efe8;
-  --accent-foreground: #101418;
+  --accent: var(--paper-200);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
+}
 
-  --destructive: #b91c1c;
-  --border: #e3ded3; /* line */
-  --input: #e3ded3;
-  --ring: #d7f27a; /* focus ring is Signal Lime */
+/* ---------------------------------------------------------------------------
+   Dark theme — deep charcoal (never pure black), soft warm white, lifted emerald
+   --------------------------------------------------------------------------- */
+.dark {
+  --ink: #f1efe9;
+  --ink-700: #c6cdd4;
+  --ink-500: #939ea8;
+  --ink-300: #646f79;
+  --line: #2a333b;
+  --paper: #101519;
+  --paper-200: #1e262d;
+  --surface: #171d23;
+
+  /* Grab Green is lifted so it clears 4.5:1 on a dark page; its foreground
+     flips to near-black, because white on this green would only reach 2.8:1 */
+  --primary: #42ae83;
+  --primary-dark: #5cc29a;
+  --primary-tint: #14302a;
+
+  --brand: #d7f27a;
+  --brand-dark: #c3e063;
+
+  --clay: #d97a58;
+  --clay-700: #e08a6b;
+  --clay-tint: #2e1c16;
+
+  --band: #171d23;
+  --band-foreground: #f1efe9;
+
+  --success: #4ade80;
+  --success-tint: #13301f;
+  --warning: #e3b341;
+  --warning-tint: #332714;
+  --danger: #f87171;
+  --danger-tint: #341a1a;
+  --info: #7da4f5;
+  --info-tint: #16213b;
+
+  --elev-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
+  --elev-lg: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary-foreground: #08140f;
+  --secondary: var(--paper-200);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-200);
+  --muted-foreground: var(--ink-500);
+  --accent: var(--paper-200);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* Colour-only transition, so switching themes glides instead of snapping.
+     Transform and opacity are deliberately excluded — animating those
+     globally would interfere with the drawer and card interactions. */
+  *,
+  *::before,
+  *::after {
+    transition-property: background-color, border-color, color, fill, stroke,
+      box-shadow, outline-color;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
 
   body {
@@ -146,10 +260,15 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
-  /* Every interactive element gets a visible lime ring on an ink inner ring,
-     so focus reads on both light and dark surfaces. docs/04 §10 */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Every interactive element gets a visible lime ring, so focus reads on
+     both light and dark surfaces. docs/04 §10 */
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-background;
   }
@@ -199,8 +318,12 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
 }
 
-/* Thin ink rule used to separate dark sections. */
-@utility border-ink-hairline {
-  border-color: var(--color-ink);
-  border-width: 1.5px;
+/* --------------------------------------------------------------------------
+   Theme toggle — sun/moon morph
+   -------------------------------------------------------------------------- */
+
+@utility theme-toggle-face {
+  transition-property: transform, opacity;
+  transition-duration: 480ms;
+  transition-timing-function: cubic-bezier(0.34, 1.3, 0.48, 1);
 }
