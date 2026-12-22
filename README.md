@@ -70,6 +70,9 @@ src/
 ├── config/site.ts        Site metadata and navigation
 ├── data/                 Static sample listings and categories
 ├── lib/
+│   ├── api/              Centralised API layer (see below)
+│   ├── env.ts            Client-safe environment config
+│   ├── format.ts         Money and relative-time formatting
 │   ├── utils.ts          cn()
 │   └── validation.ts     Pure auth validation rules
 └── types/index.ts        Domain types mirroring docs/07-database-design.md
@@ -160,6 +163,72 @@ not connected.
 `h-full flex flex-col` · fixed `aspect-[4/3]` media box · `line-clamp-2` on title and description · footer pinned with `mt-auto`.
 
 ---
+
+## API layer
+
+`src/lib/api/` is the only place in the client that talks to the Express API.
+Nothing else should call `fetch` against it.
+
+```ts
+import { api, listingsService, ApiError, toUserMessage } from "@/lib/api";
+
+// Typed service
+const { data, meta } = await listingsService.browse({
+  search: "iphone",
+  condition: ["used", "like-new"],
+  maxPrice: 30000,
+  sort: "price-asc",
+  page: 1,
+});
+
+// Or the verb helpers directly
+const me = await api.get<User>("/users/me");
+
+// Errors are always ApiError
+try {
+  await listingsService.create(input);
+} catch (error) {
+  if (error instanceof ApiError && error.isValidationError) {
+    setFieldErrors(error.fieldErrors); // { price: "Price must be greater than 0" }
+  }
+  toast.error(toUserMessage(error));
+}
+```
+
+| File | Role |
+|---|---|
+| `client.ts` | `apiRequest` / `apiFetch` / `apiList` + the `api.*` verb helpers, query-string builder |
+| `types.ts` | The `{ success, message, data, meta }` envelope, pagination, request options |
+| `errors.ts` | `ApiError` with `isUnauthorized`/`isConflict`/`fieldErrors`, plus `toUserMessage` |
+| `token.ts` | In-memory access token, mint-on-demand, de-duplicated |
+| `endpoints.ts` | Every documented path from docs/08 §16, in one map |
+| `services/resource.ts` | `createResourceService` — list/get/create/update/remove for any collection |
+| `services/listings.ts` | Typed browse filters (Challenge 2) + wire→UI mapper |
+| `services/categories.ts` | Typed category service + mapper |
+
+**What it handles:** base URL from env · bearer token + `credentials: "include"` ·
+envelope unwrapping · every failure normalised to `ApiError` · 15s timeout ·
+one token refresh and retry on 401, then session-expiry · `FormData` passthrough
+for uploads · Next.js `cache`/`next.revalidate` passthrough for Server Components.
+
+**Auth is not wired up yet.** Better Auth is not installed, so `getAccessToken()`
+resolves to `null` and requests go out unauthenticated. `setTokenProvider()` and
+`setSessionExpiredHandler()` are the two seams that make Phase 1 a one-file change.
+
+### Environment
+
+Copy `.env.local.example` to `.env.local`. Only two variables are needed today:
+
+```
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+> **Secrets never live in this app's public config.** Anything prefixed
+> `NEXT_PUBLIC_` is inlined into the browser bundle. `MONGODB_URI`,
+> `BETTER_AUTH_SECRET`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY` and the
+> gateway credentials belong to the Express server. `src/lib/env.ts` reads
+> `NEXT_PUBLIC_*` keys only, and carries that contract as a comment.
 
 ## Conventions
 
