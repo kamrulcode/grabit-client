@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ClipboardCheck, Lock } from "lucide-react";
 
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth-guard";
 
 const assurances = [
   {
@@ -30,8 +29,14 @@ const assurances = [
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   // Guest-only: an authenticated visitor has no business on sign-in or
   // sign-up (docs/05 §3). Resolved on the server before any HTML streams.
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session?.user) {
+  //
+  // Banned accounts are the exception. The dashboard guard sends them here to
+  // be signed out, so bouncing them back to /dashboard would put the two
+  // guards in an infinite redirect loop. They are allowed to land, and the
+  // login form clears the session client-side — the one place cookies can
+  // actually be removed.
+  const user = await getSessionUser();
+  if (user && !user.isBanned) {
     redirect("/dashboard");
   }
 

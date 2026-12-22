@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Mail } from "lucide-react";
+import { Loader2, Mail, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { FormField } from "@/components/auth/form-field";
@@ -31,6 +31,16 @@ export function LoginForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  const reason = searchParams.get("reason");
+
+  // A banned account still holds a valid session cookie. The dashboard guard
+  // cannot clear it (Server Components cannot write cookies), so it sends the
+  // visitor here and the sign-out happens in the browser.
+  useEffect(() => {
+    if (reason !== "banned") return;
+    void signOut().finally(() => clearAccessToken());
+  }, [reason]);
 
   const validate = (): Errors => ({
     email: validateEmail(email),
@@ -96,6 +106,24 @@ export function LoginForm() {
           Sign in to track your orders, manage listings and pick up where you left off.
         </p>
       </div>
+
+      {reason === "banned" ? (
+        <div
+          role="alert"
+          className="mb-6 flex items-start gap-3 rounded-md border border-danger/30 bg-danger-tint p-4"
+        >
+          <ShieldOff className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              This account has been suspended
+            </p>
+            <p className="mt-1 text-sm text-ink-700">
+              You have been signed out. Contact support if you think this is a
+              mistake.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <FormField id="email" label="Email address" error={showError("email")}>
