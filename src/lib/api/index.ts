@@ -27,6 +27,13 @@ export type {
   CategoryQuery,
 } from "@/lib/api/services/categories";
 
+export { reviewsService, toTestimonial } from "@/lib/api/services/reviews";
+export type {
+  ApiReview,
+  ReviewQuery,
+  Testimonial,
+} from "@/lib/api/services/reviews";
+
 export { listingsService, toListing } from "@/lib/api/services/listings";
 export type {
   ApiListing,
