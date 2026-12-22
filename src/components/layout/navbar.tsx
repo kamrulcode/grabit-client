@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 
+import { AuthNavActions } from "@/components/auth/auth-nav-actions";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -60,22 +61,7 @@ export function Navbar() {
 
           <ThemeToggle />
 
-          <Link
-            href="/login"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden sm:inline-flex",
-            )}
-          >
-            Log in
-          </Link>
-
-          <Link
-            href="/register"
-            className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}
-          >
-            Start selling
-          </Link>
+          <AuthNavActions />
 
           <MobileNavigation />
         </div>

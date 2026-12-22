@@ -164,6 +164,51 @@ not connected.
 
 ---
 
+## Authentication
+
+Better Auth runs inside this Next.js app and is the only issuer of sessions and
+JWTs; the Express API will be a pure verifier against the JWKS published here
+(docs/09).
+
+| File | Role |
+|---|---|
+| `lib/auth.ts` | Server config — MongoDB adapter, user model, session, JWT plugin, hooks |
+| `lib/auth-hooks.ts` | Pure policy: password floor, sign-up role assignment |
+| `lib/auth-client.ts` | Browser client — `signIn` / `signUp` / `signOut` / `useSession` |
+| `lib/auth-routing.ts` | Post-auth destination + open-redirect guard for `?next=` |
+| `app/api/auth/[...all]/route.ts` | The Better Auth handler |
+| `components/auth/auth-nav-actions.tsx` | Session-aware header actions |
+| `components/auth/sign-out-button.tsx` | Server-side sign-out |
+
+**Buyer vs seller.** `role`, `sellerStatus` and `isBanned` are declared
+`input: false`, so the browser can never name a role. The register form sends
+only business fields; a `databaseHooks.user.create.before` hook infers seller
+intent from them and the *server* decides what it means. The only reachable
+outcomes are a buyer and a **pending** seller.
+
+**Password policy.** The server floor is docs/09 §4.2 — 6+ characters with one
+uppercase and one lowercase — enforced in a `hooks.before` middleware on
+`/sign-up/email`. The register form is deliberately stricter (it also asks for a
+digit and a symbol); the client may be stricter, never looser.
+
+**Session.** 7-day expiry refreshed daily, carried in an httpOnly cookie. Guards
+resolve on the server before HTML streams, so a refresh never bounces a
+signed-in user to `/login`. `/dashboard` is session-protected; `/login` and
+`/register` are guest-only.
+
+### Local setup
+
+Better Auth needs a database. Copy `.env.local.example` to `.env.local` and
+point `MONGODB_URI` at a MongoDB you control (Atlas free tier is fine):
+
+```
+MONGODB_URI=mongodb+srv://…
+BETTER_AUTH_SECRET=<32+ random bytes>
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+Without a reachable database every `/api/auth/*` request returns 500.
+
 ## API layer
 
 `src/lib/api/` is the only place in the client that talks to the Express API.

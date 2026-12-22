@@ -59,8 +59,8 @@ export const env = {
 export const API_TIMEOUT_MS = 15_000;
 
 /**
- * Where Better Auth mints short-lived JWTs. Served by the Next.js app itself,
- * so it is same-origin and the session cookie rides along automatically.
- * Not wired up yet — see `lib/api/token.ts`.
+ * Where Better Auth mints short-lived JWTs. Served by the Next.js app itself
+ * (the JWT plugin endpoint), so it is same-origin and the session cookie
+ * rides along automatically. See `lib/api/token.ts`.
  */
 export const AUTH_TOKEN_ENDPOINT = "/api/auth/token";

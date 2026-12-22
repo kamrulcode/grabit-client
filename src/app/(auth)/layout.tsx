@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ClipboardCheck, Lock } from "lucide-react";
 
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { auth } from "@/lib/auth";
 
 const assurances = [
   {
@@ -24,7 +27,14 @@ const assurances = [
 ];
 
 /** Auth shell — brand panel on the left, form on the right. docs/04 §7, shell B. */
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  // Guest-only: an authenticated visitor has no business on sign-in or
+  // sign-up (docs/05 §3). Resolved on the server before any HTML streams.
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session?.user) {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       {/* Brand panel — desktop only */}

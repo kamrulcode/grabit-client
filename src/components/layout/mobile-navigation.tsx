@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Menu, Search } from "lucide-react";
 
+import { AuthNavActions } from "@/components/auth/auth-nav-actions";
 import { Logo } from "@/components/shared/logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
@@ -80,12 +81,7 @@ export function MobileNavigation() {
         </nav>
 
         <SheetFooter className="border-t border-line p-5">
-          <Link href="/login" className={buttonVariants({ variant: "outline" })}>
-            Log in
-          </Link>
-          <Link href="/register" className={buttonVariants()}>
-            Start selling
-          </Link>
+          <AuthNavActions variant="mobile" />
         </SheetFooter>
       </SheetContent>
     </Sheet>

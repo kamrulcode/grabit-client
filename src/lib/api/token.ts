@@ -3,13 +3,10 @@ import { AUTH_TOKEN_ENDPOINT } from "@/lib/env";
 /**
  * Access-token handling for the API client.
  *
- * ────────────────────────────────────────────────────────────────────────────
- * NOT WIRED UP YET. Better Auth is not installed, so `AUTH_TOKEN_ENDPOINT`
- * does not exist and `getAccessToken()` resolves to `null` — every request
- * simply goes out unauthenticated. This module exists so that the moment
- * Better Auth lands (docs/15 Phase 1) authentication becomes a one-file
- * change rather than a change at every call site.
- * ────────────────────────────────────────────────────────────────────────────
+ * Better Auth is installed (src/lib/auth.ts): the JWT plugin serves
+ * `AUTH_TOKEN_ENDPOINT` (`GET /api/auth/token`), minting a short-lived JWT
+ * from the httpOnly session cookie, and the Express API verifies it against
+ * the published JWKS. Unauthenticated calls simply get `null` here.
  *
  * Design, per docs/09 §7.2:
  *  - The token lives in a module-scoped variable, never in localStorage or
@@ -103,8 +100,9 @@ export function clearAccessToken() {
 
 /**
  * Called when a retried request still returns 401 — the session is genuinely
- * gone. Replaced with Better Auth's `signOut()` in Phase 1; for now it only
- * clears local state so nothing pretends to be signed in.
+ * gone. Components that own the session (navbar/dashboard) register Better
+ * Auth's `signOut()` here via `setSessionExpiredHandler`; by default this
+ * only clears the cached token so nothing pretends to be signed in.
  */
 export type SessionExpiredHandler = () => void;
 

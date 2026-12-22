@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { signIn, signOut } from "@/lib/auth-client";
+import { clearAccessToken } from "@/lib/api/token";
+import { postAuthDestination } from "@/lib/auth-routing";
 import { validateEmail, validateRequiredPassword } from "@/lib/validation";
 
 interface Errors {
@@ -19,6 +23,8 @@ interface Errors {
 }
 
 export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
@@ -52,15 +58,34 @@ export function LoginForm() {
       return;
     }
 
-    // Frontend demo only — there is no authentication backend yet.
     setSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 650));
+    const { data, error } = await signIn.email({
+      email: email.trim(),
+      password,
+      rememberMe: remember,
+    });
     setSubmitting(false);
 
-    toast.success("Form validated", {
-      description:
-        "Sign-in is not connected yet — this only demonstrates frontend validation.",
-    });
+    if (error || !data?.user) {
+      // Never reveal whether the email or the password was wrong (docs/09 §5.1).
+      toast.error("Sign-in failed", {
+        description: "Email or password is incorrect.",
+      });
+      return;
+    }
+
+    if (data.user.isBanned) {
+      await signOut();
+      clearAccessToken();
+      toast.error("Account suspended", {
+        description: "This account has been suspended.",
+      });
+      return;
+    }
+
+    clearAccessToken();
+    router.push(postAuthDestination(data.user, searchParams.get("next")));
+    router.refresh();
   }
 
   return (
