@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Clock, ShieldOff, XCircle } from "lucide-react";
 
+import { BasicDashboardShell } from "@/components/dashboard/basic-shell";
 import { StatusPanel } from "@/components/feedback/status-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { evaluateSellerGate, requireRole } from "@/lib/auth-guard";
@@ -72,28 +73,32 @@ export default async function SellerDashboardLayout({
   const outcome = evaluateSellerGate(user);
 
   if (outcome.type === "allow") {
-    return <>{children}</>;
+    return (
+      <BasicDashboardShell roleLabel="Seller">{children}</BasicDashboardShell>
+    );
   }
 
   const gate = GATE[outcome.status];
 
   return (
-    <StatusPanel
-      icon={gate.icon}
-      tone={gate.tone}
-      eyebrow="Seller status"
-      title={gate.title}
-      description={gate.description}
-      actions={
-        <>
-          <Link href="/listings" className={buttonVariants()}>
-            Browse listings
-          </Link>
-          <Link href="/" className={buttonVariants({ variant: "outline" })}>
-            Back to Grabit
-          </Link>
-        </>
-      }
-    />
+    <BasicDashboardShell roleLabel="Seller">
+      <StatusPanel
+        icon={gate.icon}
+        tone={gate.tone}
+        eyebrow="Seller status"
+        title={gate.title}
+        description={gate.description}
+        actions={
+          <>
+            <Link href="/listings" className={buttonVariants()}>
+              Browse listings
+            </Link>
+            <Link href="/" className={buttonVariants({ variant: "outline" })}>
+              Back to Grabit
+            </Link>
+          </>
+        }
+      />
+    </BasicDashboardShell>
   );
 }

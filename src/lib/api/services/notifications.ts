@@ -1,0 +1,57 @@
+import { api } from "@/lib/api/client";
+import { endpoints } from "@/lib/api/endpoints";
+import type { RequestOptions } from "@/lib/api/types";
+
+type ReadOptions = Omit<RequestOptions, "method" | "body" | "query">;
+
+/** Wire shape — docs/07 §3 (notifications). */
+export interface ApiNotification {
+  _id: string;
+  title: string;
+  message: string;
+  link?: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  /** In-app path only; anything else is dropped. */
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export function toNotification(input: ApiNotification): Notification {
+  const link = input.link ?? "";
+
+  return {
+    id: input._id,
+    title: input.title,
+    message: input.message,
+    link: link.startsWith("/") && !link.startsWith("//") ? link : null,
+    isRead: input.isRead,
+    createdAt: input.createdAt,
+  };
+}
+
+export const notificationsService = {
+  async recent(limit = 5, options?: ReadOptions): Promise<Notification[]> {
+    const result = await api.list<ApiNotification>(endpoints.notifications.root, {
+      ...options,
+      query: { limit },
+    });
+    return result.data.map(toNotification);
+  },
+
+  /** Null when the response carries no recognisable count. */
+  async unreadCount(options?: ReadOptions): Promise<number | null> {
+    const data = await api.get<{ count?: number; unreadCount?: number }>(
+      endpoints.notifications.unreadCount,
+      options,
+    );
+    return data?.unreadCount ?? data?.count ?? null;
+  },
+};

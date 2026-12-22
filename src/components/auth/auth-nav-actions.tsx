@@ -11,10 +11,11 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { UserMenu, initialsFor, type MenuUser } from "@/components/auth/user-menu";
+import { UserMenu, type MenuUser } from "@/components/auth/user-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { clearAccessToken, setSessionExpiredHandler } from "@/lib/api/token";
+import { initialsFor } from "@/lib/initials";
 import { signOut, useSession } from "@/lib/auth-client";
 import { accountMenuFor, type AccountMenuItemId } from "@/lib/auth-routing";
 import { cn } from "@/lib/utils";

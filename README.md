@@ -3,8 +3,9 @@
 The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned goods.
 
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
-> sign-up with Better Auth, role-guarded dashboard shells and a light/dark theme.
-> Checkout, payments, the full dashboards and the AI assistant are specified in
+> sign-up with Better Auth, role-guarded dashboards with the buyer overview, and a
+> light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 
 ---
@@ -289,6 +290,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ---
 
 ## Not implemented
+
+The buyer overview (`/dashboard/user`) reads the profile and wishlist count from
+`GET /users/me`. The Express API has no routes yet for the rest, so those
+sections say they are not available. They are wired to `GET /analytics/buyer`,
+`/orders/my`, `/reviews/my`, `/notifications` and
+`/notifications/unread-count`. docs/08 does not fix the JSON of the analytics
+and unread-count responses; see `ApiBuyerAnalytics` in
+`src/lib/api/services/analytics.ts` and `unreadCount` in `notifications.ts`.
 
 The contact form is **interface only** (docs/05 §10): it validates, then says the
 message was not sent. The contact address is a `.example` placeholder in

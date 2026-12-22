@@ -1,0 +1,112 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Bell } from "lucide-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { isApiError, notificationsService, type Notification } from "@/lib/api";
+import { formatRelativeTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type State =
+  | { status: "idle" | "loading" | "unavailable" | "error" }
+  | { status: "ok"; items: Notification[] };
+
+/**
+ * Header bell. The unread count arrives with the page; the list is only
+ * requested the first time the menu is opened (and again after a failure).
+ */
+export function NotificationMenu({ unread }: { unread: number | null }) {
+  const [state, setState] = useState<State>({ status: "idle" });
+
+  async function load() {
+    setState({ status: "loading" });
+    try {
+      setState({ status: "ok", items: await notificationsService.recent(5) });
+    } catch (error) {
+      setState({
+        status:
+          isApiError(error) && error.status === 404 ? "unavailable" : "error",
+      });
+    }
+  }
+
+  function handleOpenChange(open: boolean) {
+    if (open && (state.status === "idle" || state.status === "error")) {
+      void load();
+    }
+  }
+
+  return (
+    <DropdownMenu onOpenChange={handleOpenChange}>
+      <DropdownMenuTrigger
+        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        className="relative grid size-11 shrink-0 place-items-center rounded-full border border-line bg-paper-200/70 text-ink-700 transition-colors hover:border-primary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      >
+        <Bell className="size-5" aria-hidden="true" />
+        {unread ? (
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.65rem] font-semibold text-primary-foreground"
+          >
+            {unread > 9 ? "9+" : unread}
+          </span>
+        ) : null}
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
+        <p className="px-2 py-1.5 text-sm font-semibold text-ink">
+          Notifications
+        </p>
+
+        {state.status === "idle" || state.status === "loading" ? (
+          <div className="space-y-2 p-2" role="status" aria-label="Loading">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : state.status !== "ok" ? (
+          <p className="px-2 py-4 text-sm text-ink-500">
+            {state.status === "unavailable"
+              ? "Notifications aren't available yet."
+              : "Couldn't load notifications. Close and reopen to try again."}
+          </p>
+        ) : state.items.length === 0 ? (
+          <p className="px-2 py-4 text-sm text-ink-500">
+            You have no notifications.
+          </p>
+        ) : (
+          state.items.map((item) => (
+            <DropdownMenuItem
+              key={item.id}
+              className="flex flex-col items-start gap-0.5"
+              {...(item.link
+                ? { render: <Link href={item.link} />, nativeButton: false }
+                : {})}
+            >
+              <span
+                className={cn(
+                  "text-sm text-ink",
+                  item.isRead ? "font-medium" : "font-bold",
+                )}
+              >
+                {item.title}
+                {item.isRead ? null : <span className="sr-only"> (unread)</span>}
+              </span>
+              <span className="text-xs text-ink-500">{item.message}</span>
+              <span className="text-xs text-ink-500">
+                {formatRelativeTime(item.createdAt)}
+              </span>
+            </DropdownMenuItem>
+          ))
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

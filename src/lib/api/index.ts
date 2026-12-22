@@ -29,15 +29,34 @@ export type {
 
 export {
   reviewsService,
+  toOwnReview,
   toReviewSummary,
   toTestimonial,
 } from "@/lib/api/services/reviews";
 export type {
   ApiReview,
+  OwnReview,
   ReviewQuery,
   ReviewSummaryData,
   Testimonial,
 } from "@/lib/api/services/reviews";
+
+export { usersService, toUserProfile } from "@/lib/api/services/users";
+export type { ApiProfile, UserProfile } from "@/lib/api/services/users";
+
+export { ordersService, toOrder } from "@/lib/api/services/orders";
+export type {
+  ApiOrder,
+  Order,
+  OrderStatus,
+  PaymentStatus,
+} from "@/lib/api/services/orders";
+
+export { analyticsService, toBuyerStats } from "@/lib/api/services/analytics";
+export type { ApiBuyerAnalytics, BuyerStats } from "@/lib/api/services/analytics";
+
+export { notificationsService, toNotification } from "@/lib/api/services/notifications";
+export type { ApiNotification, Notification } from "@/lib/api/services/notifications";
 
 export { listingsService, toListing, toListingDetail } from "@/lib/api/services/listings";
 export type {

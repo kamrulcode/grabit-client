@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { clearAccessToken } from "@/lib/api/token";
 import { signOut } from "@/lib/auth-client";
+import { initialsFor } from "@/lib/initials";
 import {
   accountMenuFor,
   type AccountMenuItemId,
@@ -46,17 +48,6 @@ export interface MenuUser extends SessionUserLike {
   name?: string | null;
   email?: string | null;
   image?: string | null;
-}
-
-export function initialsFor(name?: string | null, email?: string | null) {
-  const source = (name ?? "").trim() || (email ?? "").trim();
-  if (!source) return "G";
-
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
 }
 
 /**
@@ -100,18 +91,21 @@ export function UserMenu({ user, className }: { user: MenuUser; className?: stri
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="truncate text-sm font-semibold text-ink">
-            {user.name?.trim() || "Your account"}
-          </span>
-          <span className="truncate text-xs font-normal text-ink-500">
-            {user.email}
-          </span>
-          <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-sm bg-primary-tint px-1.5 py-0.5 text-overline uppercase text-primary">
-            {roleLabel}
-            {isPendingSeller ? " · pending" : null}
-          </span>
-        </DropdownMenuLabel>
+        {/* Base UI requires a group around a menu label. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate text-sm font-semibold text-ink">
+              {user.name?.trim() || "Your account"}
+            </span>
+            <span className="truncate text-xs font-normal text-ink-500">
+              {user.email}
+            </span>
+            <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-sm bg-primary-tint px-1.5 py-0.5 text-overline uppercase text-primary">
+              {roleLabel}
+              {isPendingSeller ? " · pending" : null}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 

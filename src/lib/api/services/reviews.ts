@@ -75,7 +75,37 @@ export function toReviewSummary(input: unknown): ReviewSummaryData | null {
   };
 }
 
+/** A review the signed-in user wrote — `GET /reviews/my`, docs/08 §9.2. */
+export interface OwnReview {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  listingTitle: string;
+  sellerName: string;
+}
+
+export function toOwnReview(input: ApiReview): OwnReview {
+  return {
+    id: input._id,
+    rating: input.rating,
+    comment: input.comment,
+    createdAt: input.createdAt,
+    listingTitle: input.listing?.title ?? "Listing removed",
+    sellerName:
+      input.seller?.businessName || input.seller?.name || "a Grabit seller",
+  };
+}
+
 export const reviewsService = {
+  async mine(limit = 3, options?: ReadOptions): Promise<OwnReview[]> {
+    const result = await api.list<ApiReview>(endpoints.reviews.mine, {
+      ...options,
+      query: { limit },
+    });
+    return result.data.map(toOwnReview);
+  },
+
   /**
    * Home page testimonials. The endpoint returns an empty array rather than
    * an error when nothing qualifies (docs/08 §9.4), so an empty result is a
