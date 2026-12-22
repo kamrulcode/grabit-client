@@ -3,8 +3,8 @@
 The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned goods.
 
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
-> sign-up with Better Auth, role-guarded dashboards with the buyer overview, and a
-> light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
+> and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 
@@ -299,6 +299,13 @@ sections say they are not available. They are wired to `GET /analytics/buyer`,
 and unread-count responses; see `ApiBuyerAnalytics` in
 `src/lib/api/services/analytics.ts` and `unreadCount` in `notifications.ts`.
 
+My Orders and Order Details also need `GET /orders/:id`,
+`PATCH /orders/:id/deliver`, `POST /reviews` and
+`GET /payments/receipt/:orderId`, which the API does not have yet. docs/08 gives
+no JSON for the order detail or the receipt, so the server has to match
+`ApiOrderDetail` in `src/lib/api/services/orders.ts` and `ApiReceipt` in
+`payments.ts`. The receipt downloads as a printable HTML file.
+
 The contact form is **interface only** (docs/05 §10): it validates, then says the
 message was not sent. The contact address is a `.example` placeholder in
 `src/config/site.ts`.
@@ -308,5 +315,5 @@ from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
 
 The wishlist heart does nothing · the newsletter field is interface only · social
 links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
-*Grab it* leads), `/become-seller`, the dashboard sub-pages,
+*Grab it* leads), `/become-seller`, the other dashboard sub-pages,
 `/terms` and `/forgot-password` are not built, so those links 404.

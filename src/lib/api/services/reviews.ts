@@ -98,6 +98,11 @@ export function toOwnReview(input: ApiReview): OwnReview {
 }
 
 export const reviewsService = {
+  /** One review per delivered order; the server checks both (docs/08 §9.1). */
+  async create(input: { orderId: string; rating: number; comment: string }) {
+    await api.post(endpoints.reviews.root, input);
+  },
+
   async mine(limit = 3, options?: ReadOptions): Promise<OwnReview[]> {
     const result = await api.list<ApiReview>(endpoints.reviews.mine, {
       ...options,

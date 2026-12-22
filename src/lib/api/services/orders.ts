@@ -6,15 +6,19 @@ import { poishaToTaka } from "@/lib/format";
 type ReadOptions = Omit<RequestOptions, "method" | "body" | "query">;
 
 /** docs/07 §3.4. */
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "refunded";
+export const ORDER_STATUSES = [
+  "pending",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+] as const;
 
-export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
+export const PAYMENT_STATUSES = ["unpaid", "paid", "failed", "refunded"] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 /** Wire shape — docs/07 §3.4 and docs/08 §7. Money is integer poisha. */
 export interface ApiOrder {
@@ -24,15 +28,62 @@ export interface ApiOrder {
   paymentStatus: PaymentStatus;
   createdAt: string;
   listingSnapshot?: { title?: string; image?: string; condition?: string };
-  listing?: { title?: string; images?: string[] } | null;
+  listing?: {
+    _id?: string;
+    title?: string;
+    images?: string[];
+    category?: { name?: string } | null;
+  } | null;
   shippingAddress?: {
     fullName?: string;
     phone?: string;
     addressLine?: string;
     city?: string;
     postcode?: string;
+    note?: string;
   };
+  /** docs/08 §7.2 — the server's own view of what may happen next. */
+  canReview?: boolean;
+  canMarkDelivered?: boolean;
 }
+
+/**
+ * `GET /orders/:id` populates the parties, payment and review (docs/08 §7.4).
+ * The document gives no JSON for it, so these names follow docs/07; the server
+ * has to match them.
+ */
+export interface ApiOrderDetail extends ApiOrder {
+  seller?: {
+    _id?: string;
+    name?: string;
+    businessName?: string;
+    phone?: string;
+    sellerStatus?: string;
+    ratingAvg?: number;
+    ratingCount?: number;
+  } | null;
+  payment?: {
+    transactionId?: string;
+    method?: string;
+    status?: PaymentStatus | "pending";
+    amount?: number;
+    createdAt?: string;
+  } | null;
+  review?: { rating: number; comment: string; createdAt?: string } | null;
+  timeline?: Partial<Record<TimelineKey, string>>;
+  trackingNote?: string;
+  cancelReason?: string;
+  refundReason?: string;
+}
+
+export type TimelineKey =
+  | "placedAt"
+  | "paidAt"
+  | "confirmedAt"
+  | "shippedAt"
+  | "deliveredAt"
+  | "cancelledAt"
+  | "refundedAt";
 
 export interface Order {
   id: string;
@@ -46,11 +97,40 @@ export interface Order {
   createdAt: string;
   /** Lines ready to print; empty when the API sends no address. */
   shipTo: string[];
+  canConfirmDelivery: boolean;
+  canReview: boolean;
+  /** Delivered and already reviewed. */
+  reviewed: boolean;
+}
+
+export interface OrderDetail extends Order {
+  listingId: string | null;
+  category: string | null;
+  deliveryNote: string | null;
+  trackingNote: string | null;
+  seller: {
+    name: string;
+    phone: string | null;
+    isVerified: boolean;
+    ratingAvg: number;
+    ratingCount: number;
+  } | null;
+  payment: {
+    transactionId: string | null;
+    method: string | null;
+    /** Whole Taka. */
+    amount: number | null;
+    createdAt: string | null;
+  } | null;
+  review: { rating: number; comment: string } | null;
+  timeline: Partial<Record<TimelineKey, string>>;
+  closedReason: string | null;
 }
 
 export function toOrder(input: ApiOrder): Order {
   const address = input.shippingAddress;
   const cityLine = [address?.city, address?.postcode].filter(Boolean).join(" ");
+  const delivered = input.status === "delivered";
 
   return {
     id: input._id,
@@ -70,16 +150,81 @@ export function toOrder(input: ApiOrder): Order {
       cityLine,
       address?.phone,
     ].filter((line): line is string => Boolean(line)),
+    canConfirmDelivery: input.canMarkDelivered ?? input.status === "shipped",
+    // Never guessed: without the flag we cannot tell whether a review exists.
+    canReview: input.canReview ?? false,
+    reviewed: delivered && input.canReview === false,
   };
+}
+
+export function toOrderDetail(input: ApiOrderDetail): OrderDetail {
+  const base = toOrder(input);
+  const { seller, payment, review } = input;
+  const delivered = input.status === "delivered";
+
+  return {
+    ...base,
+    // The detail record carries the review itself, so `null` means none.
+    canReview: input.canReview ?? (delivered && review === null),
+    reviewed: Boolean(review) || base.reviewed,
+    listingId: input.listing?._id ?? null,
+    category: input.listing?.category?.name ?? null,
+    deliveryNote: input.shippingAddress?.note || null,
+    trackingNote: input.trackingNote || null,
+    seller: seller
+      ? {
+          name: seller.businessName || seller.name || "Grabit seller",
+          phone: seller.phone || null,
+          isVerified: seller.sellerStatus === "approved",
+          ratingAvg: seller.ratingAvg ?? 0,
+          ratingCount: seller.ratingCount ?? 0,
+        }
+      : null,
+    payment: payment
+      ? {
+          transactionId: payment.transactionId || null,
+          method: payment.method || null,
+          amount:
+            typeof payment.amount === "number"
+              ? poishaToTaka(payment.amount)
+              : null,
+          createdAt: payment.createdAt || null,
+        }
+      : null,
+    review: review ? { rating: review.rating, comment: review.comment } : null,
+    timeline: input.timeline ?? {},
+    closedReason: input.refundReason || input.cancelReason || null,
+  };
+}
+
+export interface OrderQuery extends PaginationQuery {
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
 }
 
 export const ordersService = {
   /** The signed-in buyer's own orders, newest first (docs/08 §7.2). */
-  async mine(query?: PaginationQuery, options?: ReadOptions): Promise<Order[]> {
+  async mine(query?: OrderQuery, options?: ReadOptions) {
     const result = await api.list<ApiOrder>(endpoints.orders.mine, {
       ...options,
       query: { ...query },
     });
-    return result.data.map(toOrder);
+
+    return {
+      orders: result.data.map(toOrder),
+      total: result.meta.total,
+      totalPages: result.meta.totalPages,
+    };
+  },
+
+  async get(id: string, options?: ReadOptions): Promise<OrderDetail> {
+    return toOrderDetail(
+      await api.get<ApiOrderDetail>(endpoints.orders.detail(id), options),
+    );
+  },
+
+  /** `shipped` → `delivered`; the server enforces it (docs/08 §7.6). */
+  async confirmDelivery(id: string): Promise<void> {
+    await api.patch(endpoints.orders.deliver(id));
   },
 };

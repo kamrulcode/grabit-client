@@ -102,3 +102,14 @@ export function validateMessage(value: string): string | undefined {
   if (length > MESSAGE_MAX) return `Keep it to ${MESSAGE_MAX} characters or fewer`;
   return undefined;
 }
+
+/** docs/08 §9.1. */
+export const REVIEW_MIN = 10;
+export const REVIEW_MAX = 500;
+
+export function validateReviewComment(value: string): string | undefined {
+  const length = value.trim().length;
+  if (length < REVIEW_MIN) return `Write at least ${REVIEW_MIN} characters`;
+  if (length > REVIEW_MAX) return `Keep it to ${REVIEW_MAX} characters or fewer`;
+  return undefined;
+}

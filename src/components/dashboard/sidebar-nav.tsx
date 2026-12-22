@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { BUYER_NAV } from "@/lib/dashboard/nav";
+import { BUYER_NAV, isDashboardItemActive } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 const ITEM = "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium";
@@ -19,7 +19,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label="Dashboard">
         <ul className="flex flex-col gap-1">
           {BUYER_NAV.map(({ label, icon: Icon, href }) => {
-            const active = href === pathname;
+            const active = href ? isDashboardItemActive(href, pathname) : false;
 
             return (
               <li key={label}>
@@ -27,7 +27,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   <Link
                     href={href}
                     onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={href === pathname ? "page" : undefined}
                     className={cn(
                       ITEM,
                       "transition-colors",

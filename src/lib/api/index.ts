@@ -44,13 +44,25 @@ export type {
 export { usersService, toUserProfile } from "@/lib/api/services/users";
 export type { ApiProfile, UserProfile } from "@/lib/api/services/users";
 
-export { ordersService, toOrder } from "@/lib/api/services/orders";
+export {
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
+  ordersService,
+  toOrder,
+  toOrderDetail,
+} from "@/lib/api/services/orders";
 export type {
   ApiOrder,
+  ApiOrderDetail,
   Order,
+  OrderDetail,
+  OrderQuery,
   OrderStatus,
   PaymentStatus,
 } from "@/lib/api/services/orders";
+
+export { paymentsService, toReceipt } from "@/lib/api/services/payments";
+export type { ApiReceipt, Receipt } from "@/lib/api/services/payments";
 
 export { analyticsService, toBuyerStats } from "@/lib/api/services/analytics";
 export type { ApiBuyerAnalytics, BuyerStats } from "@/lib/api/services/analytics";
