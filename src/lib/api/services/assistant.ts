@@ -75,13 +75,28 @@ export function toAssistantAnswer(input: ApiAssistantAnswer): AssistantAnswer {
   };
 }
 
+/** The statuses the API answers with when the model call fails (docs/12 §7). */
+const MODEL_FAILURE_STATUSES = [429, 502, 503, 504];
+
 /**
- * When the model is down the API still answers 503 with the listings it
- * found (docs/12 §7). `null` when there is nothing worth showing.
+ * A failure of the model rather than of the request. It carries `data`, which
+ * tells a model quota (429) apart from the shopper's own rate limit.
+ */
+export function isModelFailure(error: unknown) {
+  return (
+    isApiError(error) &&
+    MODEL_FAILURE_STATUSES.includes(error.status) &&
+    Boolean(error.data) &&
+    typeof error.data === "object"
+  );
+}
+
+/**
+ * When the model is down the API still sends the listings it found
+ * (docs/12 §7). `null` when there is nothing worth showing.
  */
 export function assistantFallback(error: unknown): AssistantAnswer | null {
-  if (!isApiError(error) || error.status !== 503) return null;
-  if (!error.data || typeof error.data !== "object") return null;
+  if (!isApiError(error) || !isModelFailure(error)) return null;
 
   const answer = toAssistantAnswer(error.data as ApiAssistantAnswer);
   return answer.listings.length > 0 ? answer : null;

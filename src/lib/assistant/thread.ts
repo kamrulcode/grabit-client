@@ -1,4 +1,8 @@
-import type { AssistantAnswer, AssistantTurn } from "@/lib/api/services/assistant";
+import {
+  isModelFailure,
+  type AssistantAnswer,
+  type AssistantTurn,
+} from "@/lib/api/services/assistant";
 import { isApiError } from "@/lib/api/errors";
 
 /** The API's limits on a message and on history (docs/08 §13.1). */
@@ -31,7 +35,10 @@ export function toHistory(thread: Exchange[]): AssistantTurn[] {
     .slice(-HISTORY_MAX);
 }
 
-/** What to say for a failed request. Server detail never reaches the user. */
+/**
+ * What to say for a failed request. A model failure comes with a sentence
+ * written for shoppers; no other server detail reaches them.
+ */
 export function describeFailure(error: unknown): NonNullable<Exchange["failure"]> {
   const unavailable = "The assistant is unavailable right now.";
   if (!isApiError(error)) return { message: unavailable, canRetry: true };
@@ -41,6 +48,9 @@ export function describeFailure(error: unknown): NonNullable<Exchange["failure"]
   }
   if (error.isNetworkError) {
     return { message: "Check your connection.", canRetry: true };
+  }
+  if (isModelFailure(error)) {
+    return { message: error.message, canRetry: true };
   }
   if (error.isRateLimited) {
     return {
