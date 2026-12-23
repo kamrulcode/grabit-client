@@ -27,7 +27,7 @@ export const BUYER_NAV: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/user" },
   { label: "My orders", icon: ClipboardList, href: "/dashboard/user/orders" },
   { label: "My reviews", icon: Star },
-  { label: "Wishlist", icon: Heart },
+  { label: "Wishlist", icon: Heart, href: "/dashboard/user/wishlist" },
   { label: "Become a seller", icon: Store, href: "/dashboard/user/become-seller" },
   { label: "Profile settings", icon: Settings },
 ];
@@ -39,6 +39,7 @@ export const SELLER_NAV: DashboardNavItem[] = [
   { label: "Create listing", icon: PlusCircle, href: "/dashboard/seller/listings/create" },
   { label: "My sales", icon: Receipt, href: "/dashboard/seller/sales" },
   { label: "My purchases", icon: ShoppingBag, href: "/dashboard/seller/purchases" },
+  { label: "Wishlist", icon: Heart, href: "/dashboard/seller/wishlist" },
   { label: "Profile settings", icon: Settings },
 ];
 

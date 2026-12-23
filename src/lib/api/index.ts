@@ -137,3 +137,6 @@ export type {
   AssistantListing,
   AssistantTurn,
 } from "@/lib/api/services/assistant";
+
+export { wishlistService } from "@/lib/api/services/wishlist";
+export type { WishlistItem } from "@/lib/api/services/wishlist";

@@ -13,6 +13,7 @@ import { SellerCard } from "@/components/listing-detail/seller-card";
 import { StickyGrabBar } from "@/components/listing-detail/sticky-grab-bar";
 import { ConditionStamp } from "@/components/shared/condition-stamp";
 import { GrabTag } from "@/components/shared/grab-tag";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { ApiError, listingsService } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth-guard";
 import { formatDate } from "@/lib/format";
@@ -136,6 +137,9 @@ export default async function ListingPage({ params }: Props) {
               <div id="listing-price" className="mt-5 space-y-4">
                 <GrabTag price={listing.price} size="lg" />
                 <PurchaseCta state={state} />
+                {state.kind === "own" ? null : (
+                  <WishlistButton listingId={listing.id} title={listing.title} labelled />
+                )}
               </div>
               <p className="mt-4 flex gap-2 text-xs leading-relaxed text-ink-500">
                 <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden="true" />

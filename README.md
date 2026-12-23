@@ -289,6 +289,19 @@ cards are built from the listings that response returns. The conversation lives
 in memory and is cleared on sign-out. The API allows 5 questions an hour for
 guests and 20 for signed-in users.
 
+## Wishlist and notifications
+
+Signed-in buyers and sellers save listings with the heart
+(`src/components/wishlist`); the change shows at once and is undone if the API
+refuses. Saved listings are at `/dashboard/user/wishlist` and
+`/dashboard/seller/wishlist`.
+
+The API writes a price-drop notification when a seller lowers the price of a
+saved listing. The bell reads them through the docs/08 §11 routes, marks them
+read, and refreshes the count on navigation and window focus. **The API does not
+serve those routes yet**, so until it does the bell says notifications are not
+available and no alert reaches the user.
+
 ## Conventions
 
 - **Server Components by default.** The only client component is `mobile-navigation.tsx`, which owns the drawer's open state.
@@ -302,9 +315,7 @@ guests and 20 for signed-in users.
 ## Not implemented
 
 The buyer and admin dashboards read their figures from the API's analytics
-routes; nothing is counted or summed in the browser. The API has no notification
-routes yet, so the bell says the count is not available; see `unreadCount` in
-`src/lib/api/services/notifications.ts`.
+routes; nothing is counted or summed in the browser.
 
 The admin management pages (users, sellers, listings, categories, orders,
 transactions, reviews) filter and page through the API. The API cannot
@@ -321,7 +332,7 @@ message was not sent. The contact address is a `.example` placeholder in
 The Express API is not part of this app: listings, categories and reviews load
 from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
 
-The wishlist heart does nothing · the newsletter field is interface only · social
+The newsletter field is interface only · social
 links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
 *Grab it* leads), the other dashboard sub-pages,
 `/terms` and `/forgot-password` are not built, so those links 404.

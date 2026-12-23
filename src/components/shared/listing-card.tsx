@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Heart, MapPin, Star } from "lucide-react";
+import { BadgeCheck, MapPin, Star } from "lucide-react";
 
 import { ConditionStamp } from "@/components/shared/condition-stamp";
 import { GrabTag } from "@/components/shared/grab-tag";
-import { Button } from "@/components/ui/button";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { cn } from "@/lib/utils";
 
 import type { Listing } from "@/types";
@@ -14,6 +14,10 @@ interface ListingCardProps {
   /** Priority-load the image — use for the first row above the fold. */
   priority?: boolean;
   className?: string;
+  /** Why it can't be bought now; dims the card. Only a sold one stays linked. */
+  unavailable?: string | null;
+  /** For data that carries no seller rating. */
+  hideRating?: boolean;
 }
 
 /**
@@ -22,7 +26,13 @@ interface ListingCardProps {
  * title and description, and a footer pinned with `mt-auto`. Every grid
  * that uses this component is therefore consistent by construction.
  */
-export function ListingCard({ listing, priority = false, className }: ListingCardProps) {
+export function ListingCard({
+  listing,
+  priority = false,
+  className,
+  unavailable = null,
+  hideRating = false,
+}: ListingCardProps) {
   const sellerLabel = listing.seller.businessName ?? listing.seller.name;
 
   return (
@@ -37,41 +47,50 @@ export function ListingCard({ listing, priority = false, className }: ListingCar
       {/* Fixed media box — a portrait phone photo and a landscape sofa photo
           occupy identical space. */}
       <div className="relative aspect-[4/3] overflow-hidden bg-paper-200">
-        <Image
-          src={listing.image}
-          alt={listing.imageAlt}
-          fill
-          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          priority={priority}
-          className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-        />
+        {listing.image ? (
+          <Image
+            src={listing.image}
+            alt={listing.imageAlt}
+            fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            priority={priority}
+            className={cn(
+              "object-cover transition-transform duration-200 group-hover:scale-[1.03]",
+              unavailable && "opacity-45 grayscale",
+            )}
+          />
+        ) : null}
+        {unavailable ? (
+          <p className="absolute bottom-3 left-3 rounded-sm bg-band px-2 py-1 text-xs font-semibold text-band-foreground">
+            {unavailable}
+          </p>
+        ) : null}
 
         <div className="absolute left-3 top-3">
           <ConditionStamp condition={listing.condition} />
         </div>
 
-        {/* Visual placeholder — wishlist is not wired up yet. */}
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={`Save ${listing.title} to wishlist`}
-          className="absolute right-3 top-3 size-9 rounded-full border-line bg-surface/90 text-ink-700 backdrop-blur-sm hover:bg-surface hover:text-clay-700"
-        >
-          <Heart className="size-4" aria-hidden="true" />
-        </Button>
+        <WishlistButton
+          listingId={listing.id}
+          title={listing.title}
+          className="absolute right-3 top-3"
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="text-overline uppercase text-primary">{listing.category.name}</p>
 
         <h3 className="mt-2 line-clamp-2 font-display text-lg leading-snug font-semibold text-ink">
-          <Link
-            href={`/listings/${listing.id}`}
-            className="underline-offset-4 hover:underline focus-visible:underline"
-          >
-            {listing.title}
-          </Link>
+          {unavailable && unavailable !== "Sold" ? (
+            listing.title
+          ) : (
+            <Link
+              href={`/listings/${listing.id}`}
+              className="underline-offset-4 hover:underline focus-visible:underline"
+            >
+              {listing.title}
+            </Link>
+          )}
         </h3>
 
         <p className="mt-2 line-clamp-2 text-sm text-ink-500">{listing.description}</p>
@@ -93,11 +112,13 @@ export function ListingCard({ listing, priority = false, className }: ListingCar
                 />
               ) : null}
             </dd>
-            <dd className="ml-auto flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-ink-700">
-              <Star className="size-3.5 fill-brand-dark text-brand-dark" aria-hidden="true" />
-              {listing.seller.ratingAvg.toFixed(1)}
-              <span className="sr-only">out of 5</span>
-            </dd>
+            {hideRating ? null : (
+              <dd className="ml-auto flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-ink-700">
+                <Star className="size-3.5 fill-brand-dark text-brand-dark" aria-hidden="true" />
+                {listing.seller.ratingAvg.toFixed(1)}
+                <span className="sr-only">out of 5</span>
+              </dd>
+            )}
           </div>
         </dl>
 

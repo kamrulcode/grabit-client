@@ -7,6 +7,7 @@ type ReadOptions = Omit<RequestOptions, "method" | "body" | "query">;
 /** Wire shape — docs/07 §3 (notifications). */
 export interface ApiNotification {
   _id: string;
+  type?: string;
   title: string;
   message: string;
   link?: string | null;
@@ -16,6 +17,8 @@ export interface ApiNotification {
 
 export interface Notification {
   id: string;
+  /** e.g. `price_drop` (docs/07 §3). */
+  type: string | null;
   title: string;
   message: string;
   /** In-app path only; anything else is dropped. */
@@ -29,6 +32,7 @@ export function toNotification(input: ApiNotification): Notification {
 
   return {
     id: input._id,
+    type: input.type ?? null,
     title: input.title,
     message: input.message,
     link: link.startsWith("/") && !link.startsWith("//") ? link : null,
@@ -54,4 +58,7 @@ export const notificationsService = {
     );
     return data?.unreadCount ?? data?.count ?? null;
   },
+
+  markRead: (id: string) => api.patch(endpoints.notifications.read(id)),
+  markAllRead: () => api.patch(endpoints.notifications.readAll),
 };

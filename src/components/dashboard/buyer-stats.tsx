@@ -42,6 +42,7 @@ export async function BuyerStats() {
         />
         <StatCard
           label="Wishlist items"
+          href="/dashboard/user/wishlist"
           icon={Heart}
           value={wishlist === null ? null : String(wishlist)}
           hint={wishlist === null ? "Couldn't load" : "Saved listings"}

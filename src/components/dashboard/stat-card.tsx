@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
 export function StatCard({
@@ -5,17 +6,28 @@ export function StatCard({
   value,
   hint,
   icon: Icon,
+  href,
 }: {
   label: string;
   /** Null when the figure could not be loaded — never shown as zero. */
   value: string | null;
   hint: string;
   icon: LucideIcon;
+  /** Makes the whole card a link to the detail. */
+  href?: string;
 }) {
   return (
-    <div className="rounded-md border border-line bg-surface p-4 sm:p-5">
+    <div className="relative rounded-md border border-line bg-surface p-4 has-[a:hover]:border-primary sm:p-5">
       <div className="flex items-start justify-between gap-2">
-        <dt className="text-sm font-medium text-ink-500">{label}</dt>
+        <dt className="text-sm font-medium text-ink-500">
+          {href ? (
+            <Link href={href} className="after:absolute after:inset-0">
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+        </dt>
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-tint text-primary">
           <Icon className="size-4" aria-hidden="true" />
         </span>
