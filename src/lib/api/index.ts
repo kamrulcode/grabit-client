@@ -90,3 +90,16 @@ export type {
   QueryParams,
   RequestOptions,
 } from "@/lib/api/types";
+
+export {
+  sellerApplicationsService,
+  toSellerApplication,
+} from "@/lib/api/services/seller-applications";
+export type {
+  ApiSellerApplication,
+  ApplicationStatus,
+  SellerApplication,
+  SellerApplicationInput,
+} from "@/lib/api/services/seller-applications";
+
+export { uploadsService } from "@/lib/api/services/uploads";

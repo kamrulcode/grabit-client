@@ -1,4 +1,6 @@
 import { Suspense, type ReactNode } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { UserMenu } from "@/components/auth/user-menu";
 import { MobileSidebar } from "@/components/dashboard/mobile-sidebar";
@@ -8,7 +10,7 @@ import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { notificationsService } from "@/lib/api";
-import { requireRole } from "@/lib/auth-guard";
+import { getSessionUser, requireRole } from "@/lib/auth-guard";
 import { apiSessionOptions } from "@/lib/dashboard/api-session";
 import { loadSection } from "@/lib/dashboard/load";
 
@@ -28,6 +30,16 @@ export default async function BuyerDashboardLayout({
 }: {
   children: ReactNode;
 }) {
+  // Approval turns a buyer into a seller, so their application page hands
+  // them on rather than refusing them (docs/05 §23).
+  const path = (await headers()).get("x-pathname");
+  if (
+    path?.startsWith("/dashboard/user/become-seller") &&
+    (await getSessionUser())?.role === "seller"
+  ) {
+    redirect("/dashboard/seller");
+  }
+
   const user = await requireRole("user", "/dashboard/user");
 
   return (

@@ -90,7 +90,17 @@ export default async function SellerDashboardLayout({
         description={gate.description}
         actions={
           <>
-            <Link href="/listings" className={buttonVariants()}>
+            {outcome.status !== "suspended" ? (
+              <Link href="/become-seller" className={buttonVariants()}>
+                View application
+              </Link>
+            ) : null}
+            <Link
+              href="/listings"
+              className={buttonVariants({
+                variant: outcome.status === "suspended" ? "default" : "outline",
+              })}
+            >
               Browse listings
             </Link>
             <Link href="/" className={buttonVariants({ variant: "outline" })}>

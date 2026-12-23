@@ -29,6 +29,6 @@ export const BUYER_NAV: DashboardNavItem[] = [
   { label: "My orders", icon: ClipboardList, href: "/dashboard/user/orders" },
   { label: "My reviews", icon: Star },
   { label: "Wishlist", icon: Heart },
-  { label: "Become a seller", icon: Store },
+  { label: "Become a seller", icon: Store, href: "/dashboard/user/become-seller" },
   { label: "Profile settings", icon: Settings },
 ];

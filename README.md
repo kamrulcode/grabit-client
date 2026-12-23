@@ -4,6 +4,7 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
+> the seller application,
 > and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
@@ -315,5 +316,5 @@ from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
 
 The wishlist heart does nothing · the newsletter field is interface only · social
 links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
-*Grab it* leads), `/become-seller`, the other dashboard sub-pages,
+*Grab it* leads), the other dashboard sub-pages,
 `/terms` and `/forgot-password` are not built, so those links 404.

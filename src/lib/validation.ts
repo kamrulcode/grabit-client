@@ -113,3 +113,37 @@ export function validateReviewComment(value: string): string | undefined {
   if (length > REVIEW_MAX) return `Keep it to ${REVIEW_MAX} characters or fewer`;
   return undefined;
 }
+
+/** docs/08 §4.1. */
+export const BUSINESS_NAME_MAX = 80;
+export const BUSINESS_DESCRIPTION_MAX = 500;
+
+export function validateBusinessName(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return "Enter your business name";
+  if (trimmed.length < 2) return "Business name must be at least 2 characters";
+  if (trimmed.length > BUSINESS_NAME_MAX) return `Business name must be ${BUSINESS_NAME_MAX} characters or fewer`;
+  return undefined;
+}
+
+export function validateBusinessDescription(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return "Describe your business";
+  if (trimmed.length < 20) return "Description must be at least 20 characters";
+  if (trimmed.length > BUSINESS_DESCRIPTION_MAX) return `Description must be ${BUSINESS_DESCRIPTION_MAX} characters or fewer`;
+  return undefined;
+}
+
+/** docs/08 §14. The server also checks the file's real content. */
+export const DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+export const DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
+
+export function validateDocumentFile(
+  file: { type: string; size: number } | null,
+): string | undefined {
+  if (!file) return "Add your NID or business document";
+  if (!DOCUMENT_TYPES.includes(file.type)) return "Use a JPG, PNG, WebP or PDF file";
+  if (file.size === 0) return "That file is empty";
+  if (file.size > DOCUMENT_MAX_BYTES) return "The file must be 5 MB or smaller";
+  return undefined;
+}

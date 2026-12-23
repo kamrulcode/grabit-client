@@ -19,6 +19,8 @@ import { api } from "@/lib/api/client";
 import { clearAccessToken } from "@/lib/api/token";
 import { signUp } from "@/lib/auth-client";
 import {
+  validateBusinessDescription,
+  validateBusinessName,
   validateConfirmPassword,
   validateEmail,
   validateName,
@@ -33,22 +35,6 @@ interface Errors {
   businessName?: string;
   businessDescription?: string;
   nidOrDocument?: string;
-}
-
-function validateBusinessName(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return "Enter your business name";
-  if (trimmed.length < 2) return "Business name must be at least 2 characters";
-  if (trimmed.length > 80) return "Business name must be 80 characters or fewer";
-  return undefined;
-}
-
-function validateBusinessDescription(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return "Describe your business";
-  if (trimmed.length < 20) return "Description must be at least 20 characters";
-  if (trimmed.length > 500) return "Description must be 500 characters or fewer";
-  return undefined;
 }
 
 function validateNidOrDocument(value: string): string | undefined {
