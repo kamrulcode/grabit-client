@@ -5,7 +5,7 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
 > the seller application,
-> seller listing management, seller sales and purchases, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> seller listing management, seller sales and purchases, the admin analytics overview, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 
@@ -292,12 +292,10 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ## Not implemented
 
-The buyer overview (`/dashboard/user`) reads the profile and wishlist count from
-`GET /users/me`. The Express API does not serve `GET /analytics/buyer` or the
-notification routes yet, so those sections say they are not available. docs/08
-does not fix the JSON of the analytics and unread-count responses; see
-`ApiBuyerAnalytics` in `src/lib/api/services/analytics.ts` and `unreadCount` in
-`notifications.ts`.
+The buyer and admin dashboards read their figures from the API's analytics
+routes; nothing is counted or summed in the browser. The API has no notification
+routes yet, so the bell says the count is not available; see `unreadCount` in
+`src/lib/api/services/notifications.ts`.
 
 The order pages (buyer and seller) use the API's order, review and receipt
 routes. The receipt downloads as a printable HTML file.

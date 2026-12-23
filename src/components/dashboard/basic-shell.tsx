@@ -6,8 +6,8 @@ import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /**
- * Header-only shell for the admin dashboard and the pending-seller screen.
- * Buyers and approved sellers get `SidebarShell`.
+ * Header-only shell for the pending-seller screen. Signed-in dashboards get
+ * `SidebarShell`.
  */
 export function BasicDashboardShell({
   roleLabel,

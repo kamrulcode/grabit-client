@@ -66,6 +66,12 @@ export type { ApiReceipt, Receipt } from "@/lib/api/services/payments";
 
 export { analyticsService, toBuyerStats } from "@/lib/api/services/analytics";
 export type { ApiBuyerAnalytics, BuyerStats } from "@/lib/api/services/analytics";
+export type {
+  AdminSummary,
+  AdminTrends,
+  ApplicationStats,
+  CategoryStat,
+} from "@/lib/api/services/analytics";
 
 export { notificationsService, toNotification } from "@/lib/api/services/notifications";
 export type { ApiNotification, Notification } from "@/lib/api/services/notifications";

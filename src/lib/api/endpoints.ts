@@ -87,6 +87,7 @@ export const endpoints = {
     adminTrends: "/analytics/admin/trends",
     adminCategories: "/analytics/admin/categories",
     adminRevenue: "/analytics/admin/revenue",
+    adminApplications: "/analytics/admin/seller-applications",
     public: "/analytics/public",
   },
 

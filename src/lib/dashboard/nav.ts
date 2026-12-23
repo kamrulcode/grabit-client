@@ -1,11 +1,14 @@
 import {
   ClipboardList,
+  CreditCard,
   Heart,
   LayoutDashboard,
   Package,
   PlusCircle,
   Receipt,
   ShoppingBag,
+  Tags,
+  Users,
   Settings,
   Star,
   Store,
@@ -39,7 +42,20 @@ export const SELLER_NAV: DashboardNavItem[] = [
   { label: "Profile settings", icon: Settings },
 ];
 
+/** Admin sidebar — docs/05 §33. */
+export const ADMIN_NAV: DashboardNavItem[] = [
+  { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
+  { label: "Users", icon: Users },
+  { label: "Sellers", icon: Store },
+  { label: "Listings", icon: Package },
+  { label: "Categories", icon: Tags },
+  { label: "Orders", icon: Receipt },
+  { label: "Transactions", icon: CreditCard },
+  { label: "Reviews", icon: Star },
+];
+
 export function dashboardNavFor(pathname: string): DashboardNavItem[] {
+  if (pathname.startsWith("/dashboard/admin")) return ADMIN_NAV;
   return pathname.startsWith("/dashboard/seller") ? SELLER_NAV : BUYER_NAV;
 }
 

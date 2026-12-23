@@ -149,6 +149,11 @@
   --info: #1d4ed8;
   --info-tint: #e8edfd;
 
+  /* Chart series, in fixed order; checked for colour blindness in both themes. */
+  --chart-1: #0b7a52;
+  --chart-2: #1d4ed8;
+  --chart-3: #c75b39;
+
   --elev-sm: 0 1px 2px rgb(16 20 24 / 0.06);
   --elev-md: 0 6px 16px -4px rgb(16 20 24 / 0.1);
   --elev-lg: 0 18px 40px -12px rgb(16 20 24 / 0.18);
@@ -211,6 +216,10 @@
   --danger-tint: #341a1a;
   --info: #7da4f5;
   --info-tint: #16213b;
+
+  --chart-1: #2e9d72;
+  --chart-2: #5b82e6;
+  --chart-3: #c96a48;
 
   --elev-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --elev-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
