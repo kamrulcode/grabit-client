@@ -37,7 +37,7 @@ export function MobileSidebar() {
         <SheetHeader className="border-b border-line px-5 py-4">
           <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
           <SheetDescription className="sr-only">
-            Move between your buyer dashboard pages.
+            Move between your dashboard pages.
           </SheetDescription>
           <Logo />
         </SheetHeader>

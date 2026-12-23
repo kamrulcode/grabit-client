@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { BUYER_NAV, isDashboardItemActive } from "@/lib/dashboard/nav";
+import { activeDashboardItem, dashboardNavFor } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 const ITEM = "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium";
@@ -13,13 +13,15 @@ const ITEM = "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium
 /** Sidebar body, shared by the desktop rail and the mobile drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const items = dashboardNavFor(pathname);
+  const current = activeDashboardItem(items, pathname);
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-3 py-4">
       <nav aria-label="Dashboard">
         <ul className="flex flex-col gap-1">
-          {BUYER_NAV.map(({ label, icon: Icon, href }) => {
-            const active = href ? isDashboardItemActive(href, pathname) : false;
+          {items.map(({ label, icon: Icon, href }) => {
+            const active = Boolean(href) && href === current?.href;
 
             return (
               <li key={label}>

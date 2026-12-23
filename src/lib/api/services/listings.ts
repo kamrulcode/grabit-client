@@ -66,6 +66,72 @@ export interface CreateListingInput {
   location: string;
 }
 
+/** The owner's view. Unlike the public one, its category can be gone. */
+export interface ApiSellerListing {
+  _id: string;
+  title: string;
+  description: string;
+  images: string[];
+  /** Integer poisha. */
+  price: number;
+  condition: ListingCondition;
+  location: string;
+  status: ListingStatus | "active";
+  views: number;
+  createdAt: string;
+  rejectionReason?: string;
+  isDeleted?: boolean;
+  category?: { _id: string; name: string } | null;
+  seller?: { _id: string } | null;
+}
+
+export interface SellerListing {
+  id: string;
+  sellerId: string | null;
+  title: string;
+  description: string;
+  images: string[];
+  /** Whole Taka. */
+  price: number;
+  condition: ListingCondition;
+  location: string;
+  status: ListingStatus;
+  rejectionReason: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  views: number;
+  createdAt: string;
+  isDeleted: boolean;
+}
+
+export type ListingCounts = Record<ListingStatus | "total", number>;
+
+export interface SellerListingQuery extends PaginationQuery {
+  status?: ListingStatus;
+  sort?: ListingQuery["sort"];
+}
+
+export function toSellerListing(input: ApiSellerListing): SellerListing {
+  return {
+    id: input._id,
+    sellerId: input.seller?._id ?? null,
+    title: input.title,
+    description: input.description,
+    images: input.images.filter(Boolean),
+    price: poishaToTaka(input.price),
+    condition: input.condition,
+    location: input.location,
+    // "active" is the server's other word for a live listing.
+    status: input.status === "active" ? "approved" : input.status,
+    rejectionReason: input.rejectionReason ?? null,
+    categoryId: input.category?._id ?? null,
+    categoryName: input.category?.name ?? null,
+    views: input.views,
+    createdAt: input.createdAt,
+    isDeleted: input.isDeleted === true,
+  };
+}
+
 /**
  * Maps the wire shape onto the UI's `Listing`.
  *
@@ -149,16 +215,31 @@ export const listingsService = {
     return api.get<string[]>(endpoints.listings.locations, options);
   },
 
-  /** The signed-in seller's own listings. */
-  async mine(
-    query?: ListingQuery,
-    options?: ReadOptions,
-  ): Promise<PaginatedResult<Listing>> {
-    return mapList(
-      await api.list<ApiListing>(endpoints.listings.mine, {
-        ...options,
-        query: { ...query },
-      }),
+  /** The signed-in seller's own listings, any status (docs/08 §6.3). */
+  async mine(query?: SellerListingQuery, options?: ReadOptions) {
+    const result = await api.list<ApiSellerListing>(endpoints.listings.mine, {
+      ...options,
+      query: { ...query },
+    });
+
+    return {
+      listings: result.data.map(toSellerListing),
+      total: result.meta.total,
+      totalPages: result.meta.totalPages,
+    };
+  },
+
+  counts(options?: ReadOptions) {
+    return api.get<ListingCounts>(endpoints.listings.myCounts, options);
+  },
+
+  /**
+   * One listing for editing. The API shows the owner any status, but shows
+   * everyone an approved one — callers must compare `sellerId` themselves.
+   */
+  async getForEdit(id: string, options?: ReadOptions): Promise<SellerListing> {
+    return toSellerListing(
+      await api.get<ApiSellerListing>(endpoints.listings.detail(id), options),
     );
   },
 
@@ -166,6 +247,7 @@ export const listingsService = {
     return api.post<ApiListing>(endpoints.listings.root, payload);
   },
 
+  /** The returned status says whether the edit went back for review. */
   update(id: string, payload: Partial<CreateListingInput>) {
     return api.patch<ApiListing>(endpoints.listings.detail(id), payload);
   },

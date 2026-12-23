@@ -147,3 +147,65 @@ export function validateDocumentFile(
   if (file.size > DOCUMENT_MAX_BYTES) return "The file must be 5 MB or smaller";
   return undefined;
 }
+
+/** docs/08 §6 and docs/05 §28. */
+export const LISTING_TITLE_MAX = 120;
+export const LISTING_DESCRIPTION_MAX = 2000;
+export const LISTING_PRICE_MAX = 10_000_000;
+export const LISTING_IMAGE_MAX = 8;
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+export interface ListingFormValues {
+  title: string;
+  description: string;
+  categoryId: string;
+  condition: string;
+  price: string;
+  location: string;
+}
+
+export type ListingFormErrors = Partial<
+  Record<keyof ListingFormValues | "images", string>
+>;
+
+export function validateListing(
+  values: ListingFormValues,
+  imageCount: number,
+): ListingFormErrors {
+  const errors: ListingFormErrors = {};
+  const title = values.title.trim();
+  const description = values.description.trim();
+  const location = values.location.trim();
+  const price = values.price.trim();
+
+  if (title.length < 5) errors.title = "Title must be at least 5 characters";
+  else if (title.length > LISTING_TITLE_MAX) errors.title = `Title must be ${LISTING_TITLE_MAX} characters or fewer`;
+
+  if (description.length < 20) errors.description = "Description must be at least 20 characters";
+  else if (description.length > LISTING_DESCRIPTION_MAX) errors.description = `Description must be ${LISTING_DESCRIPTION_MAX} characters or fewer`;
+
+  if (!values.categoryId) errors.categoryId = "Choose a category";
+  if (!values.condition) errors.condition = "Choose the condition";
+
+  if (!/^\d+$/.test(price) || Number(price) <= 0) errors.price = "Enter a whole number of taka above 0";
+  else if (Number(price) > LISTING_PRICE_MAX) errors.price = "Price must be ৳ 10,000,000 or less";
+
+  if (location.length < 2) errors.location = "Enter where the item is";
+  else if (location.length > 100) errors.location = "Location must be 100 characters or fewer";
+
+  if (imageCount < 1) errors.images = "Add at least one photo";
+  else if (imageCount > LISTING_IMAGE_MAX) errors.images = `Use at most ${LISTING_IMAGE_MAX} photos`;
+
+  return errors;
+}
+
+export function validateListingImage(file: {
+  type: string;
+  size: number;
+}): string | undefined {
+  if (!IMAGE_TYPES.includes(file.type)) return "Use a JPG, PNG or WebP image";
+  if (file.size === 0) return "That file is empty";
+  if (file.size > IMAGE_MAX_BYTES) return "Each image must be 5 MB or smaller";
+  return undefined;
+}

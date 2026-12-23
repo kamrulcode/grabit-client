@@ -103,3 +103,12 @@ export type {
 } from "@/lib/api/services/seller-applications";
 
 export { uploadsService } from "@/lib/api/services/uploads";
+
+export { toSellerListing } from "@/lib/api/services/listings";
+export type {
+  ApiSellerListing,
+  ListingCounts,
+  SellerListing,
+  SellerListingQuery,
+} from "@/lib/api/services/listings";
+export type { UploadedImage } from "@/lib/api/services/uploads";

@@ -2,6 +2,10 @@ import {
   ClipboardList,
   Heart,
   LayoutDashboard,
+  Package,
+  PlusCircle,
+  Receipt,
+  ShoppingBag,
   Settings,
   Star,
   Store,
@@ -15,14 +19,6 @@ export interface DashboardNavItem {
   href?: string;
 }
 
-/** A section stays current on its sub-pages; the overview only on itself. */
-export function isDashboardItemActive(href: string, pathname: string) {
-  return (
-    pathname === href ||
-    (href.split("/").length > 3 && pathname.startsWith(`${href}/`))
-  );
-}
-
 /** Buyer sidebar — docs/05 §17. */
 export const BUYER_NAV: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/user" },
@@ -32,3 +28,35 @@ export const BUYER_NAV: DashboardNavItem[] = [
   { label: "Become a seller", icon: Store, href: "/dashboard/user/become-seller" },
   { label: "Profile settings", icon: Settings },
 ];
+
+/** Seller sidebar — docs/05 §24. */
+export const SELLER_NAV: DashboardNavItem[] = [
+  { label: "Overview", icon: LayoutDashboard, href: "/dashboard/seller" },
+  { label: "My listings", icon: Package, href: "/dashboard/seller/listings" },
+  { label: "Create listing", icon: PlusCircle, href: "/dashboard/seller/listings/create" },
+  { label: "My sales", icon: Receipt },
+  { label: "My purchases", icon: ShoppingBag },
+  { label: "Profile settings", icon: Settings },
+];
+
+export function dashboardNavFor(pathname: string): DashboardNavItem[] {
+  return pathname.startsWith("/dashboard/seller") ? SELLER_NAV : BUYER_NAV;
+}
+
+/**
+ * The most specific item covering this page. A section stays current on its
+ * sub-pages; an overview (`/dashboard/x`) only on itself.
+ */
+export function activeDashboardItem(
+  items: DashboardNavItem[],
+  pathname: string,
+): DashboardNavItem | undefined {
+  return items
+    .filter(
+      ({ href }) =>
+        href &&
+        (pathname === href ||
+          (href.split("/").length > 3 && pathname.startsWith(`${href}/`))),
+    )
+    .sort((a, b) => b.href!.length - a.href!.length)[0];
+}

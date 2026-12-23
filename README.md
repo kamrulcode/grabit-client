@@ -5,7 +5,7 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
 > the seller application,
-> and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> seller listing management, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 

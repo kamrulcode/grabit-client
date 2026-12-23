@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Clock, ShieldOff, XCircle } from "lucide-react";
 
 import { BasicDashboardShell } from "@/components/dashboard/basic-shell";
+import { SidebarShell } from "@/components/dashboard/sidebar-shell";
 import { StatusPanel } from "@/components/feedback/status-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { evaluateSellerGate, requireRole } from "@/lib/auth-guard";
@@ -73,9 +74,7 @@ export default async function SellerDashboardLayout({
   const outcome = evaluateSellerGate(user);
 
   if (outcome.type === "allow") {
-    return (
-      <BasicDashboardShell roleLabel="Seller">{children}</BasicDashboardShell>
-    );
+    return <SidebarShell user={user}>{children}</SidebarShell>;
   }
 
   const gate = GATE[outcome.status];

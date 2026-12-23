@@ -6,8 +6,8 @@ import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /**
- * Header-only shell for the seller and admin dashboards, until they get a
- * sidebar of their own. The buyer dashboard has one in `user/layout.tsx`.
+ * Header-only shell for the admin dashboard and the pending-seller screen.
+ * Buyers and approved sellers get `SidebarShell`.
  */
 export function BasicDashboardShell({
   roleLabel,

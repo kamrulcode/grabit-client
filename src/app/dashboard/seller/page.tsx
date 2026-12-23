@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AccountSummary } from "@/components/dashboard/account-summary";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth-guard";
+import { SELLER_LISTINGS_PATH } from "@/lib/seller/listing-filters";
 
 export const metadata: Metadata = {
   title: "Seller dashboard",
@@ -18,23 +19,25 @@ export default async function SellerDashboardPage() {
   const user = await requireRole("seller", "/dashboard/seller");
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <>
       <AccountSummary
         user={user}
         heading={`Welcome, ${user.name.split(/\s+/)[0] || "there"}`}
-        description="Your listings, sales and purchases will live here."
+        description="Manage what you're selling."
       />
 
       <p className="mt-10 rounded-md border border-line bg-paper-200 p-5 text-sm text-ink-700">
-        Listings, create/edit, sales, purchases and profile are specified in
-        docs/05 §2.4 and arrive in Phase 3.
+        Sales, purchases, profile settings and sales figures are not built yet.
       </p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Link href="/listings" className={buttonVariants()}>
-          Browse listings
+        <Link href={`${SELLER_LISTINGS_PATH}/create`} className={buttonVariants()}>
+          Create listing
+        </Link>
+        <Link href={SELLER_LISTINGS_PATH} className={buttonVariants({ variant: "outline" })}>
+          My listings
         </Link>
       </div>
-    </div>
+    </>
   );
 }

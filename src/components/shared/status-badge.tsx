@@ -1,5 +1,6 @@
 import type { OrderStatus, PaymentStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import type { ListingStatus } from "@/types";
 
 const TONE = {
   success: "bg-success-tint text-success",
@@ -9,7 +10,13 @@ const TONE = {
   neutral: "bg-paper-200 text-ink-700",
 } as const;
 
-const STATUS_TONE: Record<OrderStatus | PaymentStatus, keyof typeof TONE> = {
+const STATUS_TONE: Record<
+  OrderStatus | PaymentStatus | ListingStatus,
+  keyof typeof TONE
+> = {
+  approved: "success",
+  rejected: "danger",
+  sold: "neutral",
   pending: "warning",
   confirmed: "info",
   shipped: "info",
@@ -21,8 +28,15 @@ const STATUS_TONE: Record<OrderStatus | PaymentStatus, keyof typeof TONE> = {
   failed: "danger",
 };
 
-/** Order and payment states. Colour is backed by the word itself. */
-export function StatusBadge({ status }: { status: OrderStatus | PaymentStatus }) {
+/** Order, payment and listing states. Colour is backed by the word itself. */
+export function StatusBadge({
+  status,
+  label,
+}: {
+  status: OrderStatus | PaymentStatus | ListingStatus;
+  /** When the raw status is not the clearest wording. */
+  label?: string;
+}) {
   return (
     <span
       className={cn(
@@ -30,7 +44,7 @@ export function StatusBadge({ status }: { status: OrderStatus | PaymentStatus })
         TONE[STATUS_TONE[status] ?? "neutral"],
       )}
     >
-      {status}
+      {label ?? status}
     </span>
   );
 }
