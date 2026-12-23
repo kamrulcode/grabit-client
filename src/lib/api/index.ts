@@ -140,3 +140,14 @@ export type {
 
 export { wishlistService } from "@/lib/api/services/wishlist";
 export type { WishlistItem } from "@/lib/api/services/wishlist";
+
+export {
+  messagesService,
+  toMessage,
+  MESSAGE_MAX_LENGTH,
+} from "@/lib/api/services/messages";
+export type {
+  ApiMessage,
+  Conversation,
+  Message,
+} from "@/lib/api/services/messages";

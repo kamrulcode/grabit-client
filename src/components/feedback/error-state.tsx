@@ -14,6 +14,8 @@ interface ErrorStateProps {
   /** Show a link home as well as the retry button (docs/04 §6.7). */
   showHomeLink?: boolean;
   className?: string;
+  /** For data fetched in the browser; otherwise the page is refreshed. */
+  onRetry?: () => void;
 }
 
 /**
@@ -28,6 +30,7 @@ export function ErrorState({
   description,
   showHomeLink = false,
   className,
+  onRetry,
 }: ErrorStateProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -49,7 +52,7 @@ export function ErrorState({
           type="button"
           variant="outline"
           disabled={isPending}
-          onClick={() => startTransition(() => router.refresh())}
+          onClick={onRetry ?? (() => startTransition(() => router.refresh()))}
         >
           {isPending ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

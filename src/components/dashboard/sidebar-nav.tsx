@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { MessageSquare, Search } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { useMessaging } from "@/components/messaging/messaging-provider";
+import { UnreadBadge } from "@/components/messaging/unread-badge";
 import { activeDashboardItem, dashboardNavFor } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +17,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const items = dashboardNavFor(pathname);
   const current = activeDashboardItem(items, pathname);
+  const unread = useMessaging()?.unread ?? 0;
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-3 py-4">
@@ -40,6 +43,12 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     <Icon className="size-4" aria-hidden="true" />
                     {label}
+                    {Icon === MessageSquare && unread ? (
+                      <>
+                        <UnreadBadge count={unread} className="ml-auto" />
+                        <span className="sr-only">, {unread} unread</span>
+                      </>
+                    ) : null}
                   </Link>
                 ) : (
                   <span className={cn(ITEM, "text-ink-500")}>

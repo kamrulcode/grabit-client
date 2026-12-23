@@ -73,6 +73,14 @@ export const endpoints = {
     check: (listingId: string) => `/wishlist/check/${listingId}`,
   },
 
+  conversations: {
+    root: "/conversations",
+    item: (id: string) => `/conversations/${id}`,
+    messages: (id: string) => `/conversations/${id}/messages`,
+    read: (id: string) => `/conversations/${id}/read`,
+    unreadCount: "/conversations/unread-count",
+  },
+
   notifications: {
     root: "/notifications",
     unreadCount: "/notifications/unread-count",

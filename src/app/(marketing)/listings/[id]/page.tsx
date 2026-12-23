@@ -12,6 +12,7 @@ import { ReviewSection, ReviewSectionFallback } from "@/components/listing-detai
 import { SellerCard } from "@/components/listing-detail/seller-card";
 import { StickyGrabBar } from "@/components/listing-detail/sticky-grab-bar";
 import { ConditionStamp } from "@/components/shared/condition-stamp";
+import { MessageSellerButton } from "@/components/messaging/message-seller-button";
 import { GrabTag } from "@/components/shared/grab-tag";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { ApiError, listingsService } from "@/lib/api";
@@ -137,6 +138,9 @@ export default async function ListingPage({ params }: Props) {
               <div id="listing-price" className="mt-5 space-y-4">
                 <GrabTag price={listing.price} size="lg" />
                 <PurchaseCta state={state} />
+                {state.kind === "own" || viewer?.role === "admin" ? null : (
+                  <MessageSellerButton listingId={listing.id} role={viewer?.role ?? null} />
+                )}
                 {state.kind === "own" ? null : (
                   <WishlistButton listingId={listing.id} title={listing.title} labelled />
                 )}

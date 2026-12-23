@@ -298,9 +298,19 @@ refuses. Saved listings are at `/dashboard/user/wishlist` and
 
 The API writes a price-drop notification when a seller lowers the price of a
 saved listing. The bell reads them through the docs/08 §11 routes, marks them
-read, and refreshes the count on navigation and window focus. **The API does not
-serve those routes yet**, so until it does the bell says notifications are not
-available and no alert reaches the user.
+read, and refreshes the count on navigation and window focus.
+
+## Messaging
+
+Buyers and sellers chat at `/dashboard/user/messages` and
+`/dashboard/seller/messages` (`src/components/messaging`); **Message seller** on
+a listing opens the conversation about it. Messages are sent over REST
+(`/conversations`) and delivered over Socket.IO from the same origin as
+`NEXT_PUBLIC_API_BASE_URL`, authenticated with the API token. The server only
+lets the two participants read a conversation.
+
+While the socket is down, the dashboard says so and polls every 15 seconds.
+The API must run as a long-lived process (docs/16), not serverless functions.
 
 ## Conventions
 
