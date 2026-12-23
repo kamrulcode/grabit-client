@@ -210,3 +210,26 @@ export function validateListingImage(file: {
   if (file.size > IMAGE_MAX_BYTES) return "Each image must be 5 MB or smaller";
   return undefined;
 }
+
+export type ShippingErrors = Partial<
+  Record<"fullName" | "phone" | "addressLine" | "city" | "postcode" | "note", string>
+>;
+
+/** Mirrors the order API's rules (docs/08 §7.1); the server decides. */
+export function validateShippingAddress(address: {
+  fullName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postcode: string;
+}): ShippingErrors {
+  const errors: ShippingErrors = {};
+  if (address.fullName.trim().length < 2) errors.fullName = "Enter the recipient's name.";
+  if (!/^(\+880|880|0)?1[3-9]\d{8}$/.test(address.phone.replace(/[\s.-]/g, ""))) {
+    errors.phone = "Enter a valid Bangladeshi mobile number.";
+  }
+  if (address.addressLine.trim().length < 5) errors.addressLine = "Enter the delivery address.";
+  if (address.city.trim().length < 2) errors.city = "Enter the city.";
+  if (address.postcode.trim().length < 4) errors.postcode = "Enter a postcode of at least 4 characters.";
+  return errors;
+}

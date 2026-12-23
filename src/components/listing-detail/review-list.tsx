@@ -5,9 +5,11 @@ import { Loader2 } from "lucide-react";
 
 import { StarRating } from "@/components/shared/star-rating";
 import { Button } from "@/components/ui/button";
-import { reviewsService, type Testimonial } from "@/lib/api/services/reviews";
-
-export const REVIEWS_PER_PAGE = 5;
+import {
+  REVIEWS_PER_PAGE,
+  reviewsService,
+  type Testimonial,
+} from "@/lib/api/services/reviews";
 
 /**
  * Page 1 arrives server-rendered; later pages are appended from the browser.

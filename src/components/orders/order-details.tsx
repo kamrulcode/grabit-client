@@ -130,6 +130,11 @@ export async function OrderDetails({
   }
 
   const { seller, buyer, payment, review } = order;
+  // An unpaid order can be picked up again from its checkout.
+  const resumeCheckout =
+    !admin && !selling && order.status === "pending" && order.paymentStatus !== "paid"
+      ? order.listingId
+      : null;
   const hasActions = admin
     ? order.paymentStatus === "paid"
       ? order.status !== "refunded"
@@ -137,7 +142,7 @@ export async function OrderDetails({
         order.paymentStatus !== "refunded"
     : selling
     ? order.canShip || order.canConfirmDelivery || order.status === "pending"
-    : order.canConfirmDelivery || order.canReview || order.paymentStatus === "paid";
+    : order.canConfirmDelivery || order.canReview || order.paymentStatus === "paid" || resumeCheckout !== null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -280,7 +285,14 @@ export async function OrderDetails({
                 ) : selling ? (
                   <SaleActions order={order} buttonClassName="h-10 w-full" />
                 ) : (
-                  <OrderActions order={order} buttonClassName="h-10 w-full" />
+                  <>
+                    {resumeCheckout ? (
+                      <Link href={`/checkout/${resumeCheckout}`} className={buttonVariants({ className: "h-10 w-full" })}>
+                        Complete payment
+                      </Link>
+                    ) : null}
+                    <OrderActions order={order} buttonClassName="h-10 w-full" />
+                  </>
                 )}
               </div>
             </Card>

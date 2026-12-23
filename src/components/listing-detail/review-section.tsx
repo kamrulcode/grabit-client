@@ -1,8 +1,9 @@
 import { ErrorState } from "@/components/feedback/error-state";
-import { ReviewList, REVIEWS_PER_PAGE } from "@/components/listing-detail/review-list";
+import { ReviewList } from "@/components/listing-detail/review-list";
 import { TrustMeter } from "@/components/listing-detail/trust-meter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { reviewsService, type ReviewSummaryData } from "@/lib/api";
+import { REVIEWS_PER_PAGE } from "@/lib/api/services/reviews";
 
 import type { SellerSummary } from "@/types";
 
@@ -59,7 +60,8 @@ export async function ReviewSection({ seller }: { seller: SellerSummary }) {
       { page: 1, limit: REVIEWS_PER_PAGE },
       { next: { revalidate: 60 }, anonymous: true },
     );
-  } catch {
+  } catch (error) {
+    console.error("[grabit] reviews request failed:", error);
     return (
       <Shell>
         <ErrorState title="We couldn't load the reviews" description="The rest of this listing is up to date." />

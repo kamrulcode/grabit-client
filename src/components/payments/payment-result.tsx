@@ -157,7 +157,15 @@ export async function PaymentResult({
   const href =
     user.role === "seller" ? `/dashboard/seller/purchases/${id}` : `/dashboard/user/orders/${id}`;
   if (order.paymentStatus !== "paid") {
-    return <Panel {...unpaid} href={href} action="View order" />;
+    // The same order can be paid for again (docs/11 §6.3). Not offered after
+    // "success": that payment may still be confirmed.
+    const retry =
+      outcome !== "success" && order.status === "pending" && order.listingId ? (
+        <Link href={`/checkout/${order.listingId}`} className={buttonVariants()}>
+          {outcome === "fail" ? "Retry payment" : "Resume checkout"}
+        </Link>
+      ) : undefined;
+    return <Panel {...unpaid} href={href} action="View order" extra={retry} />;
   }
   return (
     <Panel

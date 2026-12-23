@@ -40,6 +40,13 @@ export function toTestimonial(input: ApiReview): Testimonial {
   };
 }
 
+/**
+ * Page size of a seller's review list. It lives here, not beside the list
+ * component: a server component importing a value from a "use client" module
+ * gets a client reference instead of the number.
+ */
+export const REVIEWS_PER_PAGE = 5;
+
 export interface ReviewQuery extends PaginationQuery {
   rating?: number;
   sellerId?: string;

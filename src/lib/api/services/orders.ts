@@ -232,7 +232,29 @@ export interface OrderQuery extends PaginationQuery {
   paymentStatus?: PaymentStatus;
 }
 
+/** What `POST /orders` takes besides the listing; the price is never sent. */
+export interface ShippingAddressInput {
+  fullName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postcode: string;
+  note?: string;
+}
+
 export const ordersService = {
+  /**
+   * Starts a checkout and returns the order id. Asking again while the order
+   * is unpaid returns the same one (docs/08 §7.1).
+   */
+  async create(listingId: string, shippingAddress: ShippingAddressInput) {
+    const order = await api.post<ApiOrder>(endpoints.orders.root, {
+      listingId,
+      shippingAddress,
+    });
+    return order._id;
+  },
+
   /** The signed-in buyer's own orders, newest first (docs/08 §7.2). */
   async mine(query?: OrderQuery, options?: ReadOptions) {
     const result = await api.list<ApiOrder>(endpoints.orders.mine, {

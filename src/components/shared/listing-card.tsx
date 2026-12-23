@@ -38,7 +38,7 @@ export function ListingCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[transform,border-color,box-shadow] duration-200",
+        "group relative flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[transform,border-color,box-shadow] duration-200",
         "hover:-translate-y-0.5 hover:border-primary hover:shadow-md",
         "focus-within:border-primary focus-within:shadow-md",
         className,
@@ -73,7 +73,7 @@ export function ListingCard({
         <WishlistButton
           listingId={listing.id}
           title={listing.title}
-          className="absolute right-3 top-3"
+          className="absolute right-3 top-3 z-10"
         />
       </div>
 
@@ -84,9 +84,11 @@ export function ListingCard({
           {unavailable && unavailable !== "Sold" ? (
             listing.title
           ) : (
+            // The link's ::after covers the card, so the image and body open
+            // the listing too. The wishlist button sits above it (z-10).
             <Link
               href={`/listings/${listing.id}`}
-              className="underline-offset-4 hover:underline focus-visible:underline"
+              className="underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline"
             >
               {listing.title}
             </Link>
