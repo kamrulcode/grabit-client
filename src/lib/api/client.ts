@@ -171,6 +171,11 @@ async function performRequest<T>(
     );
   }
 
+  // A file has no envelope; failures are still JSON and read below.
+  if (options.as === "blob" && response.ok) {
+    return { data: (await response.blob()) as T, message: "", status: response.status };
+  }
+
   const payload = (await readBody(response)) as ApiEnvelope<T> | null;
 
   if (!response.ok) {

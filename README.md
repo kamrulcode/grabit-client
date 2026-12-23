@@ -320,6 +320,21 @@ The API must run as a long-lived process (docs/16), not serverless functions.
 - Focus is visible everywhere: a 2px lime ring at 2px offset.
 - `prefers-reduced-motion` disables smooth scrolling and transitions.
 
+## Featured listings and receipts
+
+Sellers promote an approved listing at `/dashboard/seller/promotions`
+(`POST /promotions`, then the SSLCommerz page). The API has no route for the
+plan prices, so `PROMOTION_PLANS` in `lib/api/services/promotions.ts` mirrors
+the server's; change both together. If the server charges something else, the
+seller is told before leaving for the gateway.
+
+The gateway returns through the API to `/payment/success`, `/payment/fail` or
+`/payment/cancel` on the first `CLIENT_ORIGIN` of the server. Those pages read
+the order or promotion back from the API and never trust the URL.
+
+A paid order offers *Receipt*: a preview of the API's PDF invoice and a
+download. Browsers without a built-in PDF viewer get the download only.
+
 ---
 
 ## Not implemented
@@ -333,7 +348,7 @@ reinstate a suspended seller or take a category image from an admin, so
 neither is offered; bulk approval and CSV export are not built.
 
 The order pages (buyer and seller) use the API's order, review and receipt
-routes. The receipt downloads as a printable HTML file.
+routes.
 
 The contact form is **interface only** (docs/05 §10): it validates, then says the
 message was not sent. The contact address is a `.example` placeholder in

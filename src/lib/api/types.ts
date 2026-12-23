@@ -84,6 +84,8 @@ export interface RequestOptions {
   anonymous?: boolean;
   /** Override the default timeout for a slow endpoint. */
   timeoutMs?: number;
+  /** `blob` returns a successful body as a file instead of reading JSON. */
+  as?: "blob";
   /** Caller-supplied abort signal; combined with the timeout signal. */
   signal?: AbortSignal;
   /** Next.js fetch cache options, for Server Component calls. */

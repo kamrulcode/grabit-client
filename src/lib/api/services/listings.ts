@@ -79,6 +79,7 @@ export interface ApiSellerListing {
   status: ListingStatus | "active";
   views: number;
   createdAt: string;
+  isFeatured?: boolean;
   rejectionReason?: string;
   isDeleted?: boolean;
   category?: { _id: string; name: string } | null;
@@ -102,6 +103,7 @@ export interface SellerListing {
   views: number;
   createdAt: string;
   isDeleted: boolean;
+  isFeatured: boolean;
 }
 
 export type ListingCounts = Record<ListingStatus | "total", number>;
@@ -129,6 +131,7 @@ export function toSellerListing(input: ApiSellerListing): SellerListing {
     views: input.views,
     createdAt: input.createdAt,
     isDeleted: input.isDeleted === true,
+    isFeatured: input.isFeatured === true,
   };
 }
 

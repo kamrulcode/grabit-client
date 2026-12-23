@@ -61,8 +61,7 @@ export type {
   PaymentStatus,
 } from "@/lib/api/services/orders";
 
-export { paymentsService, toReceipt } from "@/lib/api/services/payments";
-export type { ApiReceipt, Receipt } from "@/lib/api/services/payments";
+export { paymentsService } from "@/lib/api/services/payments";
 
 export { analyticsService, toBuyerStats } from "@/lib/api/services/analytics";
 export type { ApiBuyerAnalytics, BuyerStats } from "@/lib/api/services/analytics";
@@ -151,3 +150,6 @@ export type {
   Conversation,
   Message,
 } from "@/lib/api/services/messages";
+
+export { promotionsService, PROMOTION_PLANS } from "@/lib/api/services/promotions";
+export type { Promotion, PromotionDays } from "@/lib/api/services/promotions";

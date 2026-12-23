@@ -56,7 +56,13 @@ export const endpoints = {
   payments: {
     root: "/payments",
     init: "/payments/init",
-    receipt: (orderId: string) => `/payments/receipt/${orderId}`,
+    receiptPdf: (orderId: string) => `/payments/receipt/${orderId}/pdf`,
+  },
+
+  promotions: {
+    root: "/promotions",
+    mine: "/promotions/my",
+    detail: (id: string) => `/promotions/${id}`,
   },
 
   reviews: {
