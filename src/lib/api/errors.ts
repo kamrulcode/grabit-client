@@ -12,6 +12,8 @@ export class ApiError extends Error {
   readonly isNetworkError: boolean;
   readonly isTimeout: boolean;
   readonly url?: string;
+  /** `data` from a failed response, for the endpoints that still send some. */
+  readonly data?: unknown;
 
   constructor(
     message: string,
@@ -21,6 +23,7 @@ export class ApiError extends Error {
       isNetworkError?: boolean;
       isTimeout?: boolean;
       url?: string;
+      data?: unknown;
       cause?: unknown;
     } = {},
   ) {
@@ -31,6 +34,7 @@ export class ApiError extends Error {
     this.isNetworkError = options.isNetworkError ?? false;
     this.isTimeout = options.isTimeout ?? false;
     this.url = options.url;
+    this.data = options.data;
   }
 
   get isUnauthorized() {

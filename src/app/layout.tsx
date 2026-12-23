@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 
+import { AssistantLauncher } from "@/components/ai/assistant-launcher";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </a>
 
           {children}
+          <AssistantLauncher />
           <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>

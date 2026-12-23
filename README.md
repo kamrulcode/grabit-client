@@ -6,8 +6,8 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
 > the seller application,
 > seller listing management, seller sales and purchases, the admin analytics overview and management pages,
-> and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
-> assistant are specified in
+> the Grabit Assistant chat, and a light/dark theme. Checkout, payments and the other dashboard pages are
+> specified in
 > [`../docs/`](../docs) but not built yet.
 
 ---
@@ -280,6 +280,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 > `BETTER_AUTH_SECRET`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY` and the
 > gateway credentials belong to the Express server. `src/lib/env.ts` reads
 > `NEXT_PUBLIC_*` keys only, and carries that contract as a comment.
+
+## Grabit Assistant
+
+The chat launcher (`src/components/ai`) is on every page outside the dashboard.
+It calls only `POST /ai/chat`; the Gemini key stays on the server, and product
+cards are built from the listings that response returns. The conversation lives
+in memory and is cleared on sign-out. The API allows 5 questions an hour for
+guests and 20 for signed-in users.
 
 ## Conventions
 

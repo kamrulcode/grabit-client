@@ -130,3 +130,10 @@ export type {
   AdminUser,
   Page,
 } from "@/lib/api/services/admin";
+
+export { assistantService, assistantFallback } from "@/lib/api/services/assistant";
+export type {
+  AssistantAnswer,
+  AssistantListing,
+  AssistantTurn,
+} from "@/lib/api/services/assistant";

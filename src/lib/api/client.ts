@@ -187,6 +187,10 @@ async function performRequest<T>(
           : undefined,
       ),
       url,
+      data:
+        payload && typeof payload === "object" && "data" in payload
+          ? (payload as { data?: unknown }).data
+          : undefined,
     });
   }
 
