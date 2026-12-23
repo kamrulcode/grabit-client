@@ -5,7 +5,7 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
 > the seller application,
-> seller listing management, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> seller listing management, seller sales and purchases, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 
@@ -293,19 +293,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ## Not implemented
 
 The buyer overview (`/dashboard/user`) reads the profile and wishlist count from
-`GET /users/me`. The Express API has no routes yet for the rest, so those
-sections say they are not available. They are wired to `GET /analytics/buyer`,
-`/orders/my`, `/reviews/my`, `/notifications` and
-`/notifications/unread-count`. docs/08 does not fix the JSON of the analytics
-and unread-count responses; see `ApiBuyerAnalytics` in
-`src/lib/api/services/analytics.ts` and `unreadCount` in `notifications.ts`.
+`GET /users/me`. The Express API does not serve `GET /analytics/buyer` or the
+notification routes yet, so those sections say they are not available. docs/08
+does not fix the JSON of the analytics and unread-count responses; see
+`ApiBuyerAnalytics` in `src/lib/api/services/analytics.ts` and `unreadCount` in
+`notifications.ts`.
 
-My Orders and Order Details also need `GET /orders/:id`,
-`PATCH /orders/:id/deliver`, `POST /reviews` and
-`GET /payments/receipt/:orderId`, which the API does not have yet. docs/08 gives
-no JSON for the order detail or the receipt, so the server has to match
-`ApiOrderDetail` in `src/lib/api/services/orders.ts` and `ApiReceipt` in
-`payments.ts`. The receipt downloads as a printable HTML file.
+The order pages (buyer and seller) use the API's order, review and receipt
+routes. The receipt downloads as a printable HTML file.
 
 The contact form is **interface only** (docs/05 §10): it validates, then says the
 message was not sent. The contact address is a `.example` placeholder in

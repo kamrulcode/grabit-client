@@ -45,6 +45,21 @@ export interface ApiOrder {
   /** docs/08 §7.2 — the server's own view of what may happen next. */
   canReview?: boolean;
   canMarkDelivered?: boolean;
+  buyerId?: string;
+  sellerId?: string;
+  buyer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  } | null;
+}
+
+/** `summary` of `GET /orders/seller`; covers every order matching the filters. */
+export interface ApiSalesSummary {
+  /** Integer poisha. */
+  totalRevenue?: number;
+  pendingShipments?: number;
+  deliveredCount?: number;
 }
 
 /**
@@ -101,6 +116,11 @@ export interface Order {
   canReview: boolean;
   /** Delivered and already reviewed. */
   reviewed: boolean;
+  buyerId: string | null;
+  sellerId: string | null;
+  buyer: { name: string; email: string | null; phone: string | null } | null;
+  /** Only a paid, confirmed order can be shipped (docs/08 §7.5). */
+  canShip: boolean;
 }
 
 export interface OrderDetail extends Order {
@@ -154,6 +174,16 @@ export function toOrder(input: ApiOrder): Order {
     // Never guessed: without the flag we cannot tell whether a review exists.
     canReview: input.canReview ?? false,
     reviewed: delivered && input.canReview === false,
+    buyerId: input.buyerId ?? null,
+    sellerId: input.sellerId ?? null,
+    buyer: input.buyer
+      ? {
+          name: input.buyer.name || "Grabit member",
+          email: input.buyer.email || null,
+          phone: input.buyer.phone || null,
+        }
+      : null,
+    canShip: input.status === "confirmed" && input.paymentStatus === "paid",
   };
 }
 
@@ -217,10 +247,38 @@ export const ordersService = {
     };
   },
 
+  /** Orders for the signed-in seller's listings (docs/08 §7.3). */
+  async sales(query?: OrderQuery, options?: ReadOptions) {
+    const result = await api.list<ApiOrder>(endpoints.orders.seller, {
+      ...options,
+      query: { ...query },
+    });
+    const summary = result.summary as ApiSalesSummary | undefined;
+
+    return {
+      orders: result.data.map(toOrder),
+      total: result.meta.total,
+      totalPages: result.meta.totalPages,
+      summary: summary
+        ? {
+            /** Whole Taka. */
+            paidTotal: poishaToTaka(summary.totalRevenue ?? 0),
+            pendingShipments: summary.pendingShipments ?? 0,
+            delivered: summary.deliveredCount ?? 0,
+          }
+        : null,
+    };
+  },
+
   async get(id: string, options?: ReadOptions): Promise<OrderDetail> {
     return toOrderDetail(
       await api.get<ApiOrderDetail>(endpoints.orders.detail(id), options),
     );
+  },
+
+  /** `confirmed` + paid → `shipped` (docs/08 §7.5). */
+  async ship(id: string, trackingNote?: string): Promise<void> {
+    await api.patch(endpoints.orders.ship(id), trackingNote ? { trackingNote } : {});
   },
 
   /** `shipped` → `delivered`; the server enforces it (docs/08 §7.6). */

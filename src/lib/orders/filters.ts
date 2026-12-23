@@ -14,6 +14,9 @@ export interface OrderFilters {
 }
 
 export const ORDERS_PATH = "/dashboard/user/orders";
+/** A seller's own buying, and what they sold (docs/05 §30–31). */
+export const PURCHASES_PATH = "/dashboard/seller/purchases";
+export const SALES_PATH = "/dashboard/seller/sales";
 export const ORDERS_PAGE_SIZE = 10;
 
 type Params = Record<string, string | string[] | undefined>;
@@ -47,6 +50,7 @@ export function hasOrderFilters(filters: OrderFilters): boolean {
 export function ordersHref(
   filters: OrderFilters,
   changes: Partial<OrderFilters> = {},
+  basePath: string = ORDERS_PATH,
 ): string {
   const next = { ...filters, page: 1, ...changes };
   const query = new URLSearchParams();
@@ -57,5 +61,5 @@ export function ordersHref(
   if (next.page > 1) query.set("page", String(next.page));
 
   const qs = query.toString();
-  return qs ? `${ORDERS_PATH}?${qs}` : ORDERS_PATH;
+  return qs ? `${basePath}?${qs}` : basePath;
 }

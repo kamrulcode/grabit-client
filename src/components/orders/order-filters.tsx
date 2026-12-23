@@ -16,7 +16,14 @@ import { cn } from "@/lib/utils";
  * Status tabs are links and search is a GET form, so every view has its own
  * URL and works without JavaScript.
  */
-export function OrderFilterBar({ filters }: { filters: OrderFilters }) {
+export function OrderFilterBar({
+  filters,
+  basePath = ORDERS_PATH,
+}: {
+  filters: OrderFilters;
+  /** The list these filters belong to. */
+  basePath?: string;
+}) {
   const tabs = [undefined, ...ORDER_STATUSES];
 
   return (
@@ -29,7 +36,7 @@ export function OrderFilterBar({ filters }: { filters: OrderFilters }) {
             return (
               <li key={status ?? "all"}>
                 <Link
-                  href={ordersHref(filters, { status })}
+                  href={ordersHref(filters, { status }, basePath)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium capitalize transition-colors",
@@ -48,8 +55,8 @@ export function OrderFilterBar({ filters }: { filters: OrderFilters }) {
 
       {/* Keyed so the fields follow the URL after "Clear" or Back. */}
       <form
-        key={ordersHref(filters)}
-        action={ORDERS_PATH}
+        key={ordersHref(filters, {}, basePath)}
+        action={basePath}
         role="search"
         className="flex flex-col gap-2 sm:flex-row"
       >
@@ -98,7 +105,7 @@ export function OrderFilterBar({ filters }: { filters: OrderFilters }) {
         </Button>
         {hasOrderFilters(filters) ? (
           <Link
-            href={ORDERS_PATH}
+            href={basePath}
             className={cn(buttonVariants({ variant: "ghost" }), "h-10")}
           >
             Clear

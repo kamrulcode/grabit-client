@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AccountSummary } from "@/components/dashboard/account-summary";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth-guard";
+import { SALES_PATH } from "@/lib/orders/filters";
 import { SELLER_LISTINGS_PATH } from "@/lib/seller/listing-filters";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function SellerDashboardPage() {
       />
 
       <p className="mt-10 rounded-md border border-line bg-paper-200 p-5 text-sm text-ink-700">
-        Sales, purchases, profile settings and sales figures are not built yet.
+        Profile settings and sales charts are not built yet.
       </p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -36,6 +37,9 @@ export default async function SellerDashboardPage() {
         </Link>
         <Link href={SELLER_LISTINGS_PATH} className={buttonVariants({ variant: "outline" })}>
           My listings
+        </Link>
+        <Link href={SALES_PATH} className={buttonVariants({ variant: "outline" })}>
+          My sales
         </Link>
       </div>
     </>

@@ -20,11 +20,11 @@ function Title({ order }: { order: Order }) {
   );
 }
 
-function Actions({ order }: { order: Order }) {
+function Actions({ order, basePath }: { order: Order; basePath: string }) {
   return (
     <>
       <Link
-        href={`${ORDERS_PATH}/${order.id}`}
+        href={`${basePath}/${order.id}`}
         aria-label={`View details of order for ${order.title}`}
         className={buttonVariants({ variant: "outline", size: "sm" })}
       >
@@ -36,7 +36,13 @@ function Actions({ order }: { order: Order }) {
 }
 
 /** Cards on phones, a table from `md` (docs/05 §19). */
-export function OrderList({ orders }: { orders: Order[] }) {
+export function OrderList({
+  orders,
+  basePath = ORDERS_PATH,
+}: {
+  orders: Order[];
+  basePath?: string;
+}) {
   return (
     <>
       <ul className="flex flex-col gap-3 md:hidden">
@@ -57,7 +63,7 @@ export function OrderList({ orders }: { orders: Order[] }) {
               {formatTaka(order.amount)}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Actions order={order} />
+              <Actions order={order} basePath={basePath} />
             </div>
           </li>
         ))}
@@ -97,7 +103,7 @@ export function OrderList({ orders }: { orders: Order[] }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-col items-end gap-2">
-                    <Actions order={order} />
+                    <Actions order={order} basePath={basePath} />
                   </div>
                 </td>
               </tr>

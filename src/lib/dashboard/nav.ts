@@ -34,8 +34,8 @@ export const SELLER_NAV: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/seller" },
   { label: "My listings", icon: Package, href: "/dashboard/seller/listings" },
   { label: "Create listing", icon: PlusCircle, href: "/dashboard/seller/listings/create" },
-  { label: "My sales", icon: Receipt },
-  { label: "My purchases", icon: ShoppingBag },
+  { label: "My sales", icon: Receipt, href: "/dashboard/seller/sales" },
+  { label: "My purchases", icon: ShoppingBag, href: "/dashboard/seller/purchases" },
   { label: "Profile settings", icon: Settings },
 ];
 
