@@ -5,7 +5,8 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 > **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
 > sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
 > the seller application,
-> seller listing management, seller sales and purchases, the admin analytics overview, and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
+> seller listing management, seller sales and purchases, the admin analytics overview and management pages,
+> and a light/dark theme. Checkout, payments, the other dashboard pages and the AI
 > assistant are specified in
 > [`../docs/`](../docs) but not built yet.
 
@@ -296,6 +297,11 @@ The buyer and admin dashboards read their figures from the API's analytics
 routes; nothing is counted or summed in the browser. The API has no notification
 routes yet, so the bell says the count is not available; see `unreadCount` in
 `src/lib/api/services/notifications.ts`.
+
+The admin management pages (users, sellers, listings, categories, orders,
+transactions, reviews) filter and page through the API. The API cannot
+reinstate a suspended seller or take a category image from an admin, so
+neither is offered; bulk approval and CSV export are not built.
 
 The order pages (buyer and seller) use the API's order, review and receipt
 routes. The receipt downloads as a printable HTML file.

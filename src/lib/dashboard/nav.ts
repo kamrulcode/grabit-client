@@ -45,13 +45,13 @@ export const SELLER_NAV: DashboardNavItem[] = [
 /** Admin sidebar — docs/05 §33. */
 export const ADMIN_NAV: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
-  { label: "Users", icon: Users },
-  { label: "Sellers", icon: Store },
-  { label: "Listings", icon: Package },
-  { label: "Categories", icon: Tags },
-  { label: "Orders", icon: Receipt },
-  { label: "Transactions", icon: CreditCard },
-  { label: "Reviews", icon: Star },
+  { label: "Users", icon: Users, href: "/dashboard/admin/users" },
+  { label: "Sellers", icon: Store, href: "/dashboard/admin/sellers" },
+  { label: "Listings", icon: Package, href: "/dashboard/admin/listings" },
+  { label: "Categories", icon: Tags, href: "/dashboard/admin/categories" },
+  { label: "Orders", icon: Receipt, href: "/dashboard/admin/orders" },
+  { label: "Transactions", icon: CreditCard, href: "/dashboard/admin/transactions" },
+  { label: "Reviews", icon: Star, href: "/dashboard/admin/reviews" },
 ];
 
 export function dashboardNavFor(pathname: string): DashboardNavItem[] {

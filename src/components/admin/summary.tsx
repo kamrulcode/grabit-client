@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ClipboardList,
   Package,
@@ -85,7 +86,7 @@ export function SummaryCards({ summary }: { summary: Section<AdminSummary> }) {
   );
 }
 
-/** What needs an admin now. The review pages themselves are not built yet. */
+/** What needs an admin now, each linking to where it is handled. */
 export function ActionQueue({ summary }: { summary: Section<AdminSummary> }) {
   if (summary.status !== "ok") return null;
   const { pendingApplications, pendingListings } = summary.data.queue;
@@ -93,17 +94,17 @@ export function ActionQueue({ summary }: { summary: Section<AdminSummary> }) {
   return (
     <section aria-label="Waiting for review" className="grid gap-3 sm:grid-cols-2">
       {[
-        { value: pendingApplications, label: "seller applications awaiting review", icon: Store },
-        { value: pendingListings, label: "listings awaiting approval", icon: Receipt },
-      ].map(({ value, label, icon: Icon }) => (
-        <p key={label} className="flex items-center gap-3 rounded-md border border-warning/40 bg-warning-tint p-4 text-sm text-ink">
+        { value: pendingApplications, label: "seller applications awaiting review", icon: Store, href: "/dashboard/admin/sellers" },
+        { value: pendingListings, label: "listings awaiting approval", icon: Receipt, href: "/dashboard/admin/listings" },
+      ].map(({ value, label, icon: Icon, href }) => (
+        <Link key={label} href={href} className="flex items-center gap-3 rounded-md border border-warning/40 bg-warning-tint p-4 text-sm text-ink hover:border-warning">
           <Icon className="size-5 shrink-0 text-warning" aria-hidden="true" />
           {value > 0 ? (
             <span><span className="font-mono text-lg font-bold">{count(value)}</span> {label}</span>
           ) : (
             <span>All caught up: no {label}</span>
           )}
-        </p>
+        </Link>
       ))}
     </section>
   );

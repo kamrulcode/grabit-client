@@ -6,6 +6,7 @@ import { ArrowLeft, BadgeCheck, Package, ShieldOff } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { StatusPanel } from "@/components/feedback/status-panel";
+import { OrderAdminActions } from "@/components/admin/order-actions";
 import { OrderActions } from "@/components/orders/order-actions";
 import { SaleActions } from "@/components/orders/sale-actions";
 import { OrderThumbnail } from "@/components/orders/order-thumbnail";
@@ -47,9 +48,10 @@ function Facts({ rows }: { rows: Array<[string, ReactNode]> }) {
 }
 
 /**
- * One order, for its buyer or its seller (docs/05 §20, §30, §31). The API
- * checks the token is a party to the order; `view` additionally checks it is
- * the right party, so buyer actions never show to the seller or the reverse.
+ * One order, for its buyer, its seller or an admin (docs/05 §20, §30, §31,
+ * §38). The API checks who may read it; `view` additionally checks a buyer or
+ * seller is the right party, so buyer actions never show to the seller or the
+ * reverse.
  */
 export async function OrderDetails({
   id,
@@ -60,7 +62,7 @@ export async function OrderDetails({
 }: {
   id: string;
   user: SessionUser;
-  view: "buyer" | "seller";
+  view: "buyer" | "seller" | "admin";
   backHref: string;
   backLabel: string;
 }) {
@@ -119,15 +121,21 @@ export async function OrderDetails({
   }
 
   const selling = view === "seller";
+  const admin = view === "admin";
   const party = selling ? order.sellerId : order.buyerId;
   // A seller's actions need proof of ownership; a buyer view only rejects a
   // known mismatch.
-  if (selling ? party !== user.id : party !== null && party !== user.id) {
+  if (!admin && (selling ? party !== user.id : party !== null && party !== user.id)) {
     return forbidden;
   }
 
   const { seller, buyer, payment, review } = order;
-  const hasActions = selling
+  const hasActions = admin
+    ? order.paymentStatus === "paid"
+      ? order.status !== "refunded"
+      : !["delivered", "cancelled", "refunded"].includes(order.status) &&
+        order.paymentStatus !== "refunded"
+    : selling
     ? order.canShip || order.canConfirmDelivery || order.status === "pending"
     : order.canConfirmDelivery || order.canReview || order.paymentStatus === "paid";
 
@@ -158,7 +166,7 @@ export async function OrderDetails({
                 </p>
                 {order.listingId ? (
                   <Link
-                    href={`/listings/${order.listingId}`}
+                    href={admin ? `/dashboard/admin/listings/${order.listingId}` : `/listings/${order.listingId}`}
                     className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
                   >
                     View listing
@@ -168,7 +176,7 @@ export async function OrderDetails({
             </div>
           </Card>
 
-          {selling && buyer ? (
+          {(selling || admin) && buyer ? (
             <Card title="Buyer">
               <p className="font-medium text-ink">{buyer.name}</p>
               {buyer.email ? (
@@ -235,7 +243,7 @@ export async function OrderDetails({
           </Card>
 
           {review ? (
-            <Card title={selling ? "Buyer's review" : "Your review"}>
+            <Card title={selling || admin ? "Buyer's review" : "Your review"}>
               <StarRating value={review.rating} />
               <p className="mt-2 text-sm text-ink-700">{review.comment}</p>
             </Card>
@@ -267,7 +275,9 @@ export async function OrderDetails({
           {hasActions ? (
             <Card title="Actions">
               <div className="flex flex-col gap-2">
-                {selling ? (
+                {admin ? (
+                  <OrderAdminActions order={order} />
+                ) : selling ? (
                   <SaleActions order={order} buttonClassName="h-10 w-full" />
                 ) : (
                   <OrderActions order={order} buttonClassName="h-10 w-full" />

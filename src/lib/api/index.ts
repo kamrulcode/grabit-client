@@ -118,3 +118,15 @@ export type {
   SellerListingQuery,
 } from "@/lib/api/services/listings";
 export type { UploadedImage } from "@/lib/api/services/uploads";
+
+export { adminService } from "@/lib/api/services/admin";
+export type {
+  AdminApplication,
+  AdminCategory,
+  AdminListing,
+  AdminOrder,
+  AdminPayment,
+  AdminReview,
+  AdminUser,
+  Page,
+} from "@/lib/api/services/admin";
