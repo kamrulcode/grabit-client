@@ -2,10 +2,11 @@
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { FormField } from "@/components/auth/form-field";
+import { DocumentUploadField } from "@/components/seller/document-upload-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,10 +16,10 @@ import {
   toUserMessage,
   uploadsService,
 } from "@/lib/api";
+import { uploadErrorMessage } from "@/lib/api/services/uploads";
 import {
   BUSINESS_DESCRIPTION_MAX,
   BUSINESS_NAME_MAX,
-  DOCUMENT_TYPES,
   validateBusinessDescription,
   validateBusinessName,
   validateDocumentFile,
@@ -29,12 +30,6 @@ type Errors = {
   businessDescription?: string;
   document?: string;
 };
-
-function fileSize(bytes: number) {
-  return bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export function SellerApplicationForm({
   defaults,
@@ -49,6 +44,7 @@ export function SellerApplicationForm({
   );
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [progress, setProgress] = useState<number | null>(null);
   const [step, setStep] = useState<"idle" | "uploading" | "submitting" | "done">(
     "idle",
   );
@@ -82,7 +78,20 @@ export function SellerApplicationForm({
     try {
       if (uploaded.current?.file !== file) {
         setStep("uploading");
-        uploaded.current = { file, url: await uploadsService.document(file) };
+        setProgress(0);
+        try {
+          const url = await uploadsService.document(file, setProgress);
+          uploaded.current = { file, url };
+        } catch (error) {
+          setStep("idle");
+          setErrors({ document: uploadErrorMessage(error) });
+          toast.error("Couldn't upload your document", {
+            description: uploadErrorMessage(error),
+          });
+          return;
+        } finally {
+          setProgress(null);
+        }
       }
 
       setStep("submitting");
@@ -90,6 +99,7 @@ export function SellerApplicationForm({
         businessName: businessName.trim(),
         businessDescription: description.trim(),
         nidOrDocument: uploaded.current.url,
+        documentFileName: file.name.slice(-255),
       });
 
       setStep("done");
@@ -164,37 +174,20 @@ export function SellerApplicationForm({
         />
       </FormField>
 
-      <FormField
+      <DocumentUploadField
         id="document"
-        label="NID or business document"
+        file={file}
         error={errors.document}
-        hint="JPG, PNG, WebP or PDF, up to 5 MB. Used to verify your application."
-      >
-        <Input
-          id="document"
-          type="file"
-          accept={DOCUMENT_TYPES.join(",")}
-          disabled={busy}
-          aria-invalid={Boolean(errors.document)}
-          aria-describedby={describedBy("document")}
-          className="py-2"
-          onChange={(event) => {
-            const selected = event.target.files?.[0] ?? null;
-            setFile(selected);
-            setErrors((current) => ({
-              ...current,
-              document: selected ? validateDocumentFile(selected) : undefined,
-            }));
-          }}
-        />
-        {file ? (
-          <p className="flex items-center gap-2 text-sm text-ink-700">
-            <FileText className="size-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 break-all">{file.name}</span>
-            <span className="shrink-0 text-ink-500">{fileSize(file.size)}</span>
-          </p>
-        ) : null}
-      </FormField>
+        disabled={busy}
+        progress={progress}
+        onSelect={(selected) => {
+          setFile(selected);
+          setErrors((current) => ({
+            ...current,
+            document: selected ? validateDocumentFile(selected) : undefined,
+          }));
+        }}
+      />
 
       <Button type="submit" size="lg" disabled={busy}>
         {busy ? (

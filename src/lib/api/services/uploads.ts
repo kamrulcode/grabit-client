@@ -1,13 +1,18 @@
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isApiError, toUserMessage } from "@/lib/api/errors";
 
-/** A 5 MB file on a slow connection outlasts the usual API timeout. */
+/** A large file on a slow connection outlasts the usual API timeout. */
 const UPLOAD_TIMEOUT_MS = 60_000;
 
 export interface UploadedImage {
   url: string;
   publicId: string;
+}
+
+/** The server's reason for refusing the file, when it gave one. */
+export function uploadErrorMessage(error: unknown): string {
+  return (isApiError(error) && error.fieldErrors.file) || toUserMessage(error);
 }
 
 export const uploadsService = {
@@ -35,14 +40,17 @@ export const uploadsService = {
   },
 
   /** `POST /uploads/document` (docs/08 §14). Returns the stored file's URL. */
-  async document(file: File): Promise<string> {
+  async document(
+    file: File,
+    onProgress?: (fraction: number) => void,
+  ): Promise<string> {
     const form = new FormData();
     form.append("file", file);
 
     const asset = await api.post<{ url?: string } | null>(
       endpoints.uploads.document,
       form,
-      { timeoutMs: UPLOAD_TIMEOUT_MS },
+      { timeoutMs: UPLOAD_TIMEOUT_MS, onUploadProgress: onProgress },
     );
 
     if (!asset?.url) {

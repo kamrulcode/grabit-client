@@ -32,6 +32,7 @@ export interface SellerApplicationInput {
   businessDescription: string;
   /** URL returned by the document upload. */
   nidOrDocument: string;
+  documentFileName: string;
 }
 
 export function toSellerApplication(

@@ -84,6 +84,8 @@ export interface RequestOptions {
   anonymous?: boolean;
   /** Override the default timeout for a slow endpoint. */
   timeoutMs?: number;
+  /** Called with 0–1 as the body is sent. Browser only. */
+  onUploadProgress?: (fraction: number) => void;
   /** `blob` returns a successful body as a file instead of reading JSON. */
   as?: "blob";
   /** Caller-supplied abort signal; combined with the timeout signal. */

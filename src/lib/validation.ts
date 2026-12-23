@@ -136,7 +136,8 @@ export function validateBusinessDescription(value: string): string | undefined {
 
 /** docs/08 §14. The server also checks the file's real content. */
 export const DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-export const DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
+/** Kept under the ~4.5 MB request body cap of the API's serverless host. */
+export const DOCUMENT_MAX_BYTES = 4 * 1024 * 1024;
 
 export function validateDocumentFile(
   file: { type: string; size: number } | null,
@@ -144,7 +145,7 @@ export function validateDocumentFile(
   if (!file) return "Add your NID or business document";
   if (!DOCUMENT_TYPES.includes(file.type)) return "Use a JPG, PNG, WebP or PDF file";
   if (file.size === 0) return "That file is empty";
-  if (file.size > DOCUMENT_MAX_BYTES) return "The file must be 5 MB or smaller";
+  if (file.size > DOCUMENT_MAX_BYTES) return "The file must be 4 MB or smaller";
   return undefined;
 }
 

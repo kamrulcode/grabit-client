@@ -13,15 +13,21 @@ import {
 import { FormField } from "@/components/auth/form-field";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
+import { DocumentUploadField } from "@/components/seller/document-upload-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api/client";
+import {
+  uploadErrorMessage,
+  uploadsService,
+} from "@/lib/api/services/uploads";
 import { clearAccessToken } from "@/lib/api/token";
 import { signUp } from "@/lib/auth-client";
 import {
   validateBusinessDescription,
   validateBusinessName,
   validateConfirmPassword,
+  validateDocumentFile,
   validateEmail,
   validateName,
   validatePassword,
@@ -37,24 +43,6 @@ interface Errors {
   nidOrDocument?: string;
 }
 
-function validateNidOrDocument(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return "Add your NID/document URL";
-  try {
-    const url = new URL(trimmed);
-    if (
-      url.protocol !== "https:" ||
-      url.hostname !== "res.cloudinary.com" ||
-      !url.pathname.includes("/private/")
-    ) {
-      return "Document must be a private Cloudinary URL";
-    }
-  } catch {
-    return "Enter a valid document URL";
-  }
-  return undefined;
-}
-
 export function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -64,7 +52,12 @@ export function RegisterForm() {
   const [accountType, setAccountType] = useState<AccountType>("buyer");
   const [businessName, setBusinessName] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
-  const [nidOrDocument, setNidOrDocument] = useState("");
+  const [documentFile, setDocumentFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string>();
+  // Set when sign-up worked but the upload did not: submitting again must not
+  // try to create the same account twice.
+  const [accountCreated, setAccountCreated] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +71,7 @@ export function RegisterForm() {
       ? {
           businessName: validateBusinessName(businessName),
           businessDescription: validateBusinessDescription(businessDescription),
-          nidOrDocument: validateNidOrDocument(nidOrDocument),
+          nidOrDocument: validateDocumentFile(documentFile),
         }
       : {}),
   });
@@ -89,6 +82,16 @@ export function RegisterForm() {
   function handleBlur(field: keyof Errors) {
     setTouched((t) => ({ ...t, [field]: true }));
     setErrors(validate());
+  }
+
+  function selectDocument(file: File | null) {
+    setDocumentFile(file);
+    setUploadError(undefined);
+    setTouched((t) => ({ ...t, nidOrDocument: true }));
+    setErrors((current) => ({
+      ...current,
+      nidOrDocument: file ? validateDocumentFile(file) : undefined,
+    }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -117,32 +120,54 @@ export function RegisterForm() {
     // Seller intent is expressed only by submitting a seller application
     // after sign-up (docs/09 §4.1 Path A/B).
     setSubmitting(true);
-    const { error } = await signUp.email({
-      name: name.trim(),
-      email: email.trim(),
-      password,
-      ...(accountType === "seller"
-        ? {
-            businessName: businessName.trim(),
-            businessDescription: businessDescription.trim(),
-          }
-        : {}),
-    });
-
-    if (error) {
-      setSubmitting(false);
-      toast.error("Could not create your account", {
-        description: error.message ?? "Please try again.",
+    setUploadError(undefined);
+    if (!accountCreated) {
+      const { error } = await signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        ...(accountType === "seller"
+          ? {
+              businessName: businessName.trim(),
+              businessDescription: businessDescription.trim(),
+            }
+          : {}),
       });
-      return;
+
+      if (error) {
+        setSubmitting(false);
+        toast.error("Could not create your account", {
+          description: error.message ?? "Please try again.",
+        });
+        return;
+      }
     }
 
-    if (accountType === "seller") {
+    if (accountType === "seller" && documentFile) {
+      // Uploads need a signed-in user, so this can only follow sign-up.
+      let documentUrl: string;
+      try {
+        clearAccessToken();
+        setProgress(0);
+        documentUrl = await uploadsService.document(documentFile, setProgress);
+      } catch (cause) {
+        setAccountCreated(true);
+        setSubmitting(false);
+        setUploadError(uploadErrorMessage(cause));
+        toast.error("Account created, but your document didn't upload", {
+          description: uploadErrorMessage(cause),
+        });
+        return;
+      } finally {
+        setProgress(null);
+      }
+
       try {
         await api.post("/seller-applications", {
           businessName: businessName.trim(),
           businessDescription: businessDescription.trim(),
-          nidOrDocument: nidOrDocument.trim(),
+          nidOrDocument: documentUrl,
+          documentFileName: documentFile.name.slice(-255),
         });
       } catch (cause) {
         setSubmitting(false);
@@ -195,6 +220,7 @@ export function RegisterForm() {
             <Input
               id="name"
               name="name"
+              disabled={accountCreated}
               autoComplete="name"
               placeholder="Nabila Rahman"
               value={name}
@@ -216,6 +242,7 @@ export function RegisterForm() {
             <Input
               id="email"
               name="email"
+              disabled={accountCreated}
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
@@ -234,6 +261,7 @@ export function RegisterForm() {
             <PasswordInput
               id="password"
               name="password"
+              disabled={accountCreated}
               autoComplete="new-password"
               placeholder="Create a password"
               value={password}
@@ -255,6 +283,7 @@ export function RegisterForm() {
           <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
+            disabled={accountCreated}
             autoComplete="new-password"
             placeholder="Re-enter your password"
             value={confirmPassword}
@@ -267,7 +296,9 @@ export function RegisterForm() {
           />
         </FormField>
 
-        <AccountTypeSelector value={accountType} onChange={setAccountType} />
+        <fieldset disabled={accountCreated} className="disabled:opacity-60">
+          <AccountTypeSelector value={accountType} onChange={setAccountType} />
+        </fieldset>
 
         {accountType === "seller" ? (
           <>
@@ -314,35 +345,38 @@ export function RegisterForm() {
               />
             </FormField>
 
-            <FormField
+            <DocumentUploadField
               id="nidOrDocument"
-              label="NID / document URL"
-              hint="Private Cloudinary URL from the upload step."
-              error={showError("nidOrDocument")}
-            >
-              <Input
-                id="nidOrDocument"
-                name="nidOrDocument"
-                type="url"
-                placeholder="https://res.cloudinary.com/…/private/docs/nid.jpg"
-                value={nidOrDocument}
-                onChange={(e) => setNidOrDocument(e.target.value)}
-                onBlur={() => handleBlur("nidOrDocument")}
-                aria-invalid={Boolean(showError("nidOrDocument")) || undefined}
-                aria-describedby={
-                  showError("nidOrDocument") ? "nidOrDocument-error" : undefined
-                }
-              />
-            </FormField>
+              file={documentFile}
+              error={uploadError ?? showError("nidOrDocument")}
+              disabled={submitting}
+              progress={progress}
+              onSelect={selectDocument}
+            />
           </>
+        ) : null}
+
+        {accountCreated ? (
+          <p role="status" className="text-sm text-ink-500">
+            Your account is created. Try the upload again, or{" "}
+            <Link
+              href="/become-seller"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              finish your application later
+            </Link>
+            .
+          </p>
         ) : null}
 
         <Button type="submit" size="default" disabled={submitting} className="mt-1 w-full">
           {submitting ? (
             <>
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Checking…
+              {progress === null ? "Checking…" : "Uploading document…"}
             </>
+          ) : accountCreated ? (
+            "Submit application"
           ) : (
             "Create account"
           )}

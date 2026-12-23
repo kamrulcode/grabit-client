@@ -84,6 +84,62 @@ function parseFieldErrors(value: unknown): ApiFieldError[] {
   });
 }
 
+/** `fetch` cannot report upload progress, so those requests go through XHR. */
+function sendWithProgress(
+  url: string,
+  init: {
+    method: string;
+    headers: Record<string, string>;
+    body: XMLHttpRequestBodyInit;
+    signal: AbortSignal;
+  },
+  onProgress: (fraction: number) => void,
+): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const { signal } = init;
+    if (signal.aborted) {
+      reject(signal.reason);
+      return;
+    }
+
+    const xhr = new XMLHttpRequest();
+    const abort = () => xhr.abort();
+    const settle = () => signal.removeEventListener("abort", abort);
+
+    xhr.open(init.method, url);
+    xhr.withCredentials = true;
+    for (const [name, value] of Object.entries(init.headers)) {
+      xhr.setRequestHeader(name, value);
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      settle();
+      resolve(
+        new Response(xhr.status === 204 ? null : xhr.responseText, {
+          status: xhr.status,
+          headers: {
+            "content-type": xhr.getResponseHeader("content-type") ?? "",
+          },
+        }),
+      );
+    };
+    xhr.onerror = () => {
+      settle();
+      reject(new TypeError("Network request failed"));
+    };
+    xhr.onabort = () => {
+      settle();
+      reject(signal.reason);
+    };
+
+    signal.addEventListener("abort", abort);
+    xhr.send(init.body);
+  });
+}
+
 async function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return null;
 
@@ -114,6 +170,7 @@ async function performRequest<T>(
     signal,
     next,
     cache,
+    onUploadProgress,
   } = options;
 
   const url = buildUrl(path, query);
@@ -136,23 +193,36 @@ async function performRequest<T>(
   let response: Response;
 
   try {
-    response = await fetch(url, {
-      method,
-      headers: requestHeaders,
-      body:
-        body === undefined
-          ? undefined
-          : isFormData
-            ? (body as FormData)
-            : JSON.stringify(body),
-      // Needed for Better Auth's session cookie across origins; harmless
-      // otherwise. The API must echo an explicit CORS origin for this to
-      // work — see docs/14 §10.1.
-      credentials: "include",
-      signal: resolveSignal(timeoutMs, signal),
-      ...(next ? { next } : {}),
-      ...(cache ? { cache } : {}),
-    });
+    if (onUploadProgress && isFormData) {
+      response = await sendWithProgress(
+        url,
+        {
+          method,
+          headers: requestHeaders,
+          body: body as FormData,
+          signal: resolveSignal(timeoutMs, signal),
+        },
+        onUploadProgress,
+      );
+    } else {
+      response = await fetch(url, {
+        method,
+        headers: requestHeaders,
+        body:
+          body === undefined
+            ? undefined
+            : isFormData
+              ? (body as FormData)
+              : JSON.stringify(body),
+        // Needed for Better Auth's session cookie across origins; harmless
+        // otherwise. The API must echo an explicit CORS origin for this to
+        // work — see docs/14 §10.1.
+        credentials: "include",
+        signal: resolveSignal(timeoutMs, signal),
+        ...(next ? { next } : {}),
+        ...(cache ? { cache } : {}),
+      });
+    }
   } catch (cause) {
     const aborted =
       cause instanceof DOMException &&
