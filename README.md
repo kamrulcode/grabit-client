@@ -1,14 +1,11 @@
 # Grabit — Client
 
-The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned goods.
+The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned
+goods. It talks to the separate Express API in [`../server`](../server); the
+product is specified in [`../docs/`](../docs).
 
-> **Scope of this build:** homepage, browse, category and listing detail pages, About, Contact, sign-in and
-> sign-up with Better Auth, role-guarded dashboards with the buyer overview and orders,
-> the seller application,
-> seller listing management, seller sales and purchases, the admin analytics overview and management pages,
-> the Grabit Assistant chat, and a light/dark theme. Checkout, payments and the other dashboard pages are
-> specified in
-> [`../docs/`](../docs) but not built yet.
+**Not built yet:** checkout, so buyers can't pay from the app (see
+[Not implemented](#not-implemented)).
 
 ---
 
@@ -16,79 +13,73 @@ The Next.js frontend for **Grabit.com**, a community marketplace for pre-owned g
 
 | Concern | Choice |
 |---|---|
-| Framework | Next.js 16 (App Router, Turbopack) |
-| Language | TypeScript (strict) |
+| Framework | Next.js 16 (App Router, Turbopack, React Compiler) |
+| Language | TypeScript (strict), React 19 |
 | Styling | Tailwind CSS 4 (CSS-first `@theme`) |
 | Components | shadcn/ui (`base-nova` style, built on Base UI) |
-| Icons | lucide-react, plus four inline social marks |
-| Theming | `next-themes` (class strategy) + CSS variables |
-| Toasts | `sonner` (via shadcn) |
-| Animation | `motion` — installed for later phases, **not used yet** |
+| Sign-in | Better Auth with MongoDB |
+| Realtime | `socket.io-client` (messages) |
+| Charts | Recharts (admin analytics) |
+| Icons, toasts, theme | lucide-react · sonner · next-themes |
 
 ---
 
 ## Running it
 
+You need the API running and a MongoDB that the API and this app share, as a
+replica set (the API uses transactions; Atlas is one).
+
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+cp .env.local.example .env.local   # then fill it in
+npm run dev                        # http://localhost:3000
 ```
 
 ```bash
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # eslint
-npx tsc --noEmit  # type check
+npm run build     # production build
+npm run start     # serve the production build
+npm run lint      # eslint
+npx tsc --noEmit  # type check (after a build or `npx next typegen`)
 ```
 
-No environment variables are required yet — the homepage runs entirely on static sample data.
+### Environment
+
+| Variable | Used for |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | The API, including `/api/v1` |
+| `NEXT_PUBLIC_SITE_URL` | This app's public origin |
+| `BETTER_AUTH_URL` | Must match the API's value exactly: it is the token issuer |
+| `BETTER_AUTH_SECRET` | 32 or more random bytes |
+| `MONGODB_URI` | Sessions and users |
+
+The last three are server-only. Anything prefixed `NEXT_PUBLIC_` is inlined
+into the browser bundle, so no secret ever gets that prefix. Cloudinary, Gemini,
+SMTP and payment credentials belong to the API, not here.
 
 ---
+
+## Routes
+
+| Who | Pages |
+|---|---|
+| Everyone | `/` · `/listings[/id]` · `/categories[/slug]` · `/about` · `/contact` · `/login` · `/register` |
+| Signed in | `/become-seller` · `/payment/success\|fail\|cancel` · `/dashboard/orders/:id` (sends you to your view of an order) |
+| Buyer | `/dashboard/user` · `orders[/id]` · `messages` · `wishlist` · `notifications` · `become-seller` |
+| Seller | `/dashboard/seller` · `listings` (create, edit) · `promotions` · `sales[/id]` · `purchases[/id]` · `messages` · `wishlist` · `notifications` |
+| Admin | `/dashboard/admin` · `users` · `sellers` · `listings` · `categories` · `orders` · `transactions` · `reviews` · `notifications` |
 
 ## Structure
 
 ```
 src/
-├── app/
-│   ├── layout.tsx        Root: fonts, ThemeProvider, Toaster, skip link
-│   ├── globals.css       Light + dark tokens, signature motifs
-│   ├── icon.svg          Favicon (the bracket mark)
-│   ├── (marketing)/      Public shell — navbar + footer
-│   │   ├── layout.tsx
-│   │   └── page.tsx      Homepage — composes the six sections
-│   └── (auth)/           Auth shell — brand panel + form column
-│       ├── layout.tsx
-│       ├── login/page.tsx
-│       └── register/page.tsx
-│
-├── components/
-│   ├── layout/           navbar · footer · mobile-navigation
-│   ├── home/             hero · categories · featured · how-it-works
-│   │                     promotional · trust
-│   ├── auth/             login-form · register-form · form-field
-│   │                     password-input · password-requirements
-│   │                     account-type-selector
-│   ├── theme/            theme-provider · theme-toggle
-│   ├── shared/           listing-card · section-heading · logo
-│   │                     grab-tag · condition-stamp · social-icons
-│   └── ui/               shadcn primitives
-│
-├── config/site.ts        Site metadata and navigation
-├── data/                 Static sample listings and categories
-├── lib/
-│   ├── api/              Centralised API layer (see below)
-│   ├── env.ts            Client-safe environment config
-│   ├── format.ts         Money and relative-time formatting
-│   ├── utils.ts          cn()
-│   └── validation.ts     Pure auth validation rules
-└── types/index.ts        Domain types mirroring docs/07-database-design.md
+├── app/          (marketing) public shell · (auth) · dashboard/{user,seller,admin} · api/auth
+├── components/   one folder per feature; ui/ holds the shadcn primitives,
+│                 feedback/ the shared empty, error and loading states
+├── lib/          api/ (all API access) · auth · formatting · pure page logic
+├── config/       site metadata and navigation
+├── data/         category icons and the decorative hero collage
+└── proxy.ts      passes the requested path to the dashboard guards
 ```
-
-The homepage moved into the `(marketing)` route group so the auth pages can use
-their own shell. Its URL is unchanged (`/`) and its content is untouched — only
-the navbar/footer wiring moved from the root layout into the group layout.
-
-**Sample data lives in `src/data/` only.** No component hard-codes product content, so swapping in the real API later means changing the data source, not the UI.
 
 ---
 
@@ -146,18 +137,12 @@ The visual state is driven entirely by CSS `dark:` variants rather than React
 state, so server and client render identical markup — **no `mounted` guard and no
 hydration mismatch**. The accessible label is swapped the same way.
 
-### Auth pages
+### Forms
 
-`/login` and `/register` are frontend only. Validation lives in
-`lib/validation.ts` as pure functions — no form library, since two forms do not
-justify the dependency; React Hook Form and Zod arrive with the API, as
-`docs/02-tech-stack.md` plans.
-
-Password rules (sign-up): at least 6 characters, one uppercase, one lowercase,
-one number, one special character — shown as a live checklist with a strength
-meter. Errors appear on blur for a touched field and on submit for all fields.
-Submitting a valid form shows a toast that states plainly that authentication is
-not connected.
+Sign-up asks for at least 6 characters with an uppercase letter, a lowercase
+letter, a number and a symbol, shown as a live checklist. Validation lives in
+`lib/validation.ts` as pure functions. Errors appear on blur for a touched
+field and on submit for all fields.
 
 **Typography** — Bricolage Grotesque (display), Inter (body), JetBrains Mono (all prices and figures).
 
@@ -173,7 +158,7 @@ not connected.
 ## Authentication
 
 Better Auth runs inside this Next.js app and is the only issuer of sessions and
-JWTs; the Express API will be a pure verifier against the JWKS published here
+JWTs; the Express API only verifies them, against the JWKS published here
 (docs/09).
 
 | File | Role |
@@ -199,21 +184,8 @@ digit and a symbol); the client may be stricter, never looser.
 
 **Session.** 7-day expiry refreshed daily, carried in an httpOnly cookie. Guards
 resolve on the server before HTML streams, so a refresh never bounces a
-signed-in user to `/login`. `/dashboard` is session-protected; `/login` and
-`/register` are guest-only.
-
-### Local setup
-
-Better Auth needs a database. Copy `.env.local.example` to `.env.local` and
-point `MONGODB_URI` at a MongoDB you control (Atlas free tier is fine):
-
-```
-MONGODB_URI=mongodb+srv://…
-BETTER_AUTH_SECRET=<32+ random bytes>
-BETTER_AUTH_URL=http://localhost:3000
-```
-
-Without a reachable database every `/api/auth/*` request returns 500.
+signed-in user to `/login`. Without a reachable database every `/api/auth/*`
+request fails.
 
 ## API layer
 
@@ -262,24 +234,11 @@ envelope unwrapping · every failure normalised to `ApiError` · 15s timeout ·
 one token refresh and retry on 401, then session-expiry · `FormData` passthrough
 for uploads · Next.js `cache`/`next.revalidate` passthrough for Server Components.
 
-**Auth is not wired up yet.** Better Auth is not installed, so `getAccessToken()`
-resolves to `null` and requests go out unauthenticated. `setTokenProvider()` and
-`setSessionExpiredHandler()` are the two seams that make Phase 1 a one-file change.
-
-### Environment
-
-Copy `.env.local.example` to `.env.local`. Only two variables are needed today:
-
-```
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-
-> **Secrets never live in this app's public config.** Anything prefixed
-> `NEXT_PUBLIC_` is inlined into the browser bundle. `MONGODB_URI`,
-> `BETTER_AUTH_SECRET`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY` and the
-> gateway credentials belong to the Express server. `src/lib/env.ts` reads
-> `NEXT_PUBLIC_*` keys only, and carries that contract as a comment.
+**What it handles:** base URL from env · bearer token + `credentials: "include"` ·
+envelope unwrapping · every failure normalised to `ApiError` · 15s timeout ·
+one token refresh and retry on 401, then session expiry · `FormData` uploads ·
+file downloads (`as: "blob"`) · Next.js `cache`/`next.revalidate` passthrough.
+Each resource has a typed service in `services/`.
 
 ## Grabit Assistant
 
@@ -289,16 +248,26 @@ cards are built from the listings that response returns. The conversation lives
 in memory and is cleared on sign-out. The API allows 5 questions an hour for
 guests and 20 for signed-in users.
 
-## Wishlist and notifications
+## Wishlist
 
 Signed-in buyers and sellers save listings with the heart
 (`src/components/wishlist`); the change shows at once and is undone if the API
-refuses. Saved listings are at `/dashboard/user/wishlist` and
-`/dashboard/seller/wishlist`.
+refuses. The API writes a price-drop notification when a seller lowers the price
+of a saved listing.
 
-The API writes a price-drop notification when a seller lowers the price of a
-saved listing. The bell reads them through the docs/08 §11 routes, marks them
-read, and refreshes the count on navigation and window focus.
+## Notifications
+
+Order, payment, seller application, listing, review and promotion updates show
+in the header bell and in the notification center of each dashboard
+(`src/components/notifications`). The API has no push channel for them, so the
+unread count is read on each page, on focus and once a minute; when it rises, a
+toast announces the newest one.
+
+The API links order updates to `/dashboard/orders/:id` and listing updates to
+`/dashboard/seller/listings/:id`; both are redirect pages here.
+
+**Email.** The API sends some emails itself when SMTP is configured. It offers
+no preference settings, so the app has no email settings page.
 
 ## Messaging
 
@@ -311,14 +280,6 @@ lets the two participants read a conversation.
 
 While the socket is down, the dashboard says so and polls every 15 seconds.
 The API must run as a long-lived process (docs/16), not serverless functions.
-
-## Conventions
-
-- **Server Components by default.** The only client component is `mobile-navigation.tsx`, which owns the drawer's open state.
-- **Links are links.** CTAs that navigate use `<Link className={buttonVariants(...)}>` rather than a Button rendering an anchor, so they keep link semantics instead of `role="button"`.
-- Remote images are allowed from `images.unsplash.com` and `res.cloudinary.com` (`next.config.ts`).
-- Focus is visible everywhere: a 2px lime ring at 2px offset.
-- `prefers-reduced-motion` disables smooth scrolling and transitions.
 
 ## Featured listings and receipts
 
@@ -335,29 +296,41 @@ the order or promotion back from the API and never trust the URL.
 A paid order offers *Receipt*: a preview of the API's PDF invoice and a
 download. Browsers without a built-in PDF viewer get the download only.
 
+## Conventions
+
+- **Server Components by default;** client components only where there is interaction.
+- **Every section handles its own states:** skeleton while loading, a specific
+  empty state, and an error state with retry. `error.tsx` and `loading.tsx`
+  cover the routes around them.
+- **Real data only.** Nothing is counted, summed or filtered in the browser that
+  the API should answer.
+- **Links are links:** navigation uses `<Link className={buttonVariants(...)}>`.
+- One `h1` per page, a skip link, a visible 2px lime focus ring, and text at
+  4.5:1 contrast or better in both themes.
+- Remote images are allowed from `images.unsplash.com` and `res.cloudinary.com`.
+- `prefers-reduced-motion` disables smooth scrolling and transitions.
+
 ---
+
+## Deployment notes
+
+- Build with the API reachable: the homepage is prerendered and refreshed every
+  5 minutes, so a build without it shows error states until the first refresh.
+- Set the API's `CLIENT_ORIGIN` with this app first: payment returns and email
+  links use it.
+- The API limits each IP address to 300 requests in 15 minutes. Pages rendered
+  on this app's server all reach it from one address, so that limit needs
+  raising or an exemption for this app before real traffic.
 
 ## Not implemented
 
-The buyer and admin dashboards read their figures from the API's analytics
-routes; nothing is counted or summed in the browser.
-
-The admin management pages (users, sellers, listings, categories, orders,
-transactions, reviews) filter and page through the API. The API cannot
-reinstate a suspended seller or take a category image from an admin, so
-neither is offered; bulk approval and CSV export are not built.
-
-The order pages (buyer and seller) use the API's order, review and receipt
-routes.
-
-The contact form is **interface only** (docs/05 §10): it validates, then says the
-message was not sent. The contact address is a `.example` placeholder in
-`src/config/site.ts`.
-
-The Express API is not part of this app: listings, categories and reviews load
-from `NEXT_PUBLIC_API_BASE_URL`, and show error states when nothing answers.
-
-The newsletter field is interface only · social
-links point at `#` · *Forgot password* is a UI link only · `/checkout/*` (where
-*Grab it* leads), the other dashboard sub-pages,
-`/terms` and `/forgot-password` are not built, so those links 404.
+- **Checkout.** `/checkout/:listingId`, where *Grab it* leads, is a placeholder.
+  Orders can only be created through the API, so paid orders and receipts don't
+  arise from the app alone.
+- Profile settings, the buyer's *My reviews* page, password reset, and terms and
+  privacy pages.
+- The contact form validates, then says the message was not sent; the contact
+  address is a `.example` placeholder in `src/config/site.ts`.
+- Newsletter sign-up is disabled, and the social links point at `#`.
+- The API cannot reinstate a suspended seller or take a category image from an
+  admin, so neither is offered. Bulk approval and CSV export are not built.

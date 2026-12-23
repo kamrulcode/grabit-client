@@ -1,19 +1,40 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Search, ShieldCheck } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { categories } from "@/data/categories";
-import { heroShowcase } from "@/data/listings";
-
-const shortcuts = categories.slice(0, 5);
+import { heroShowcase } from "@/data/showcase";
+import { categoriesService } from "@/lib/api";
 
 const trustStrip = [
-  { value: "8,400+", label: "items listed" },
-  { value: "1,200+", label: "verified sellers" },
-  { value: "100%", label: "listings reviewed" },
+  { value: "Approved", label: "every seller, by an admin" },
+  { value: "Reviewed", label: "every listing, before it goes live" },
 ];
+
+/** Shortcuts to real categories; the row is left out if they can't be read. */
+async function CategoryShortcuts() {
+  const categories = await categoriesService
+    .list({ limit: 5 }, { next: { revalidate: 300 }, anonymous: true })
+    .catch(() => []);
+  if (categories.length === 0) return null;
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="text-xs font-medium text-ink-500">Browse:</span>
+      {categories.map((category) => (
+        <Link
+          key={category.id}
+          href={`/categories/${category.slug}`}
+          className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:bg-band hover:text-brand"
+        >
+          {category.name}
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export function HeroSection() {
   return (
@@ -59,8 +80,8 @@ export function HeroSection() {
             you always know who you are buying from.
           </p>
 
-          {/* Search entry point. Searching is not wired up in this build. */}
-          <div role="search" className="mt-8 max-w-xl">
+          {/* A plain GET form: the browse page reads `?search=` from the URL. */}
+          <form action="/listings" role="search" className="mt-8 max-w-xl">
             <label htmlFor="hero-search" className="sr-only">
               Search for a product
             </label>
@@ -72,29 +93,21 @@ export function HeroSection() {
                 />
                 <Input
                   id="hero-search"
+                  name="search"
                   type="search"
                   placeholder="Try “iPhone 13”, “study table”, “mountain bike”"
                   className="h-12 border-transparent bg-transparent pl-11 text-base focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
               </div>
-              <Button size="default" className="h-12 sm:rounded-full">
+              <Button type="submit" size="default" className="h-12 sm:rounded-full">
                 Search
               </Button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-ink-500">Popular:</span>
-              {shortcuts.map((category) => (
-                <Link
-                  key={category.id}
-                  href={`/categories/${category.slug}`}
-                  className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:bg-band hover:text-brand"
-                >
-                  {category.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+            <Suspense fallback={null}>
+              <CategoryShortcuts />
+            </Suspense>
+          </form>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/listings" className={buttonVariants({ size: "lg" })}>
@@ -151,13 +164,8 @@ export function HeroSection() {
                     className="object-cover"
                   />
                 </div>
-                <figcaption className="flex items-baseline justify-between gap-2 px-3.5 py-3">
-                  <span className="truncate text-sm font-semibold text-ink">
-                    {item.label}
-                  </span>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-ink-500">
-                    {item.caption}
-                  </span>
+                <figcaption className="truncate px-3.5 py-3 text-sm font-semibold text-ink">
+                  {item.label}
                 </figcaption>
               </figure>
             ))}

@@ -24,7 +24,7 @@ export function AccountSummary({
 }) {
   return (
     <>
-      <h1 className="font-display text-display-md text-ink">{heading}</h1>
+      <h2 className="font-display text-display-md text-ink">{heading}</h2>
       <p className="mt-2 text-body-lg text-ink-500">{description}</p>
 
       <dl className="mt-8 grid gap-4 sm:grid-cols-3">

@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import {
+  Bell,
   ClipboardList,
   LayoutDashboard,
   Package,
-  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,7 +24,7 @@ const ICONS: Record<AccountMenuItemId, LucideIcon> = {
   dashboard: LayoutDashboard,
   listings: Package,
   orders: ClipboardList,
-  profile: Settings,
+  notifications: Bell,
 };
 
 /**

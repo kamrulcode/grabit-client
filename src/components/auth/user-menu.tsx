@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  Bell,
   ClipboardList,
   LayoutDashboard,
   LogOut,
   Package,
-  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,7 +35,7 @@ const ICONS: Record<AccountMenuItemId, LucideIcon> = {
   dashboard: LayoutDashboard,
   listings: Package,
   orders: ClipboardList,
-  profile: Settings,
+  notifications: Bell,
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -53,7 +53,7 @@ export interface MenuUser extends SessionUserLike {
 /**
  * The avatar dropdown shown to signed-in users (docs/04 §6.6):
  * Dashboard (role-specific) · My listings (sellers only) · My orders ·
- * Profile settings · Log out.
+ * Notifications · Log out.
  *
  * The item list comes from `accountMenuFor()` so the navbar and the mobile
  * drawer render exactly the same entries for a given role.

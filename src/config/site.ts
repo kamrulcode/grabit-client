@@ -25,7 +25,7 @@ export const footerNav: NavSection[] = [
     items: [
       { label: "Explore listings", href: "/listings" },
       { label: "Categories", href: "/categories" },
-      { label: "Featured items", href: "/listings?featured=true" },
+      { label: "Featured items", href: "/#listings" },
       { label: "How it works", href: "/#how-it-works" },
     ],
   },
@@ -35,7 +35,6 @@ export const footerNav: NavSection[] = [
       { label: "About us", href: "/about" },
       { label: "Contact us", href: "/contact" },
       { label: "Buyer protection", href: "/#trust" },
-      { label: "Terms & privacy", href: "/terms" },
     ],
   },
   {

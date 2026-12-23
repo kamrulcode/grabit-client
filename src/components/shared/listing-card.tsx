@@ -125,7 +125,7 @@ export function ListingCard({
         {/* Pinned footer keeps every card the same height. */}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <GrabTag price={listing.price} />
-          <span className="text-xs text-ink-300">{listing.postedAgo}</span>
+          <span className="text-xs text-ink-500">{listing.postedAgo}</span>
         </div>
       </div>
     </article>

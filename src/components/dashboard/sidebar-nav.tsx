@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquare, Search } from "lucide-react";
+import { Bell, MessageSquare, Search } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { useMessaging } from "@/components/messaging/messaging-provider";
 import { UnreadBadge } from "@/components/messaging/unread-badge";
+import { useNotifications } from "@/components/notifications/notifications-provider";
 import { activeDashboardItem, dashboardNavFor } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const items = dashboardNavFor(pathname);
   const current = activeDashboardItem(items, pathname);
-  const unread = useMessaging()?.unread ?? 0;
+  const messages = useMessaging()?.unread ?? 0;
+  const notifications = useNotifications().unread;
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-3 py-4">
@@ -25,6 +27,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <ul className="flex flex-col gap-1">
           {items.map(({ label, icon: Icon, href }) => {
             const active = Boolean(href) && href === current?.href;
+            const unread = Icon === MessageSquare ? messages : Icon === Bell ? notifications : 0;
 
             return (
               <li key={label}>
@@ -43,7 +46,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     <Icon className="size-4" aria-hidden="true" />
                     {label}
-                    {Icon === MessageSquare && unread ? (
+                    {unread ? (
                       <>
                         <UnreadBadge count={unread} className="ml-auto" />
                         <span className="sr-only">, {unread} unread</span>

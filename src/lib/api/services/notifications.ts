@@ -28,7 +28,8 @@ export interface Notification {
 }
 
 export function toNotification(input: ApiNotification): Notification {
-  const link = input.link ?? "";
+  // The API links reviews to a page that has no counterpart here.
+  const link = input.link === "/dashboard/seller/reviews" ? "" : (input.link ?? "");
 
   return {
     id: input._id,
@@ -48,6 +49,18 @@ export const notificationsService = {
       query: { limit },
     });
     return result.data.map(toNotification);
+  },
+
+  async list(page: number, limit: number, options?: ReadOptions) {
+    const result = await api.list<ApiNotification>(endpoints.notifications.root, {
+      ...options,
+      query: { page, limit },
+    });
+    return {
+      items: result.data.map(toNotification),
+      total: result.meta.total,
+      totalPages: result.meta.totalPages,
+    };
   },
 
   /** Null when the response carries no recognisable count. */

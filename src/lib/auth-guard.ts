@@ -64,7 +64,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 }
 
 /**
- * The URL actually being requested, injected by `middleware.ts`.
+ * The URL actually being requested, injected by `proxy.ts`.
  *
  * A layout has no other way to know its own path, and without this every
  * signed-out visitor would be returned to `/dashboard` after signing in

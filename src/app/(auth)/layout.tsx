@@ -105,18 +105,6 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         <main id="main" className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8 sm:py-12">
           <div className="w-full max-w-md">{children}</div>
         </main>
-
-        <footer className="px-4 pb-8 text-center text-xs text-ink-500 sm:px-8">
-          By continuing you agree to Grabit&apos;s{" "}
-          <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
-            terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
-            privacy policy
-          </Link>
-          .
-        </footer>
       </div>
     </div>
   );

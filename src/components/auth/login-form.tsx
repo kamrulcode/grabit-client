@@ -152,14 +152,6 @@ export function LoginForm() {
           id="password"
           label="Password"
           error={showError("password")}
-          action={
-            <Link
-              href="/forgot-password"
-              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Forgot password?
-            </Link>
-          }
         >
           <PasswordInput
             id="password"

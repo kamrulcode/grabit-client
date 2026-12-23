@@ -21,6 +21,12 @@ export default async function BuyerDashboardLayout({
     redirect("/dashboard/seller");
   }
 
+  // Order emails use the buyer's address even when a seller was the buyer.
+  const order = path?.match(/^\/dashboard\/user\/orders\/([a-f\d]{24})/i)?.[1];
+  if (order && (await getSessionUser())?.role === "seller") {
+    redirect(`/dashboard/orders/${order}`);
+  }
+
   const user = await requireRole("user", "/dashboard/user");
 
   return <SidebarShell user={user}>{children}</SidebarShell>;

@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Bell, CheckCheck, TrendingDown } from "lucide-react";
-import { toast } from "sonner";
+import { Bell, CheckCheck } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -12,6 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NotificationIcon } from "@/components/notifications/notification-kind";
+import { useNotifications } from "@/components/notifications/notifications-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError, notificationsService, type Notification } from "@/lib/api";
 import { formatRelativeTime } from "@/lib/format";
@@ -22,32 +22,12 @@ type State =
   | { status: "ok"; items: Notification[] };
 
 /**
- * Header bell. The unread count arrives with the page and is read again on
- * each navigation and when the tab regains focus, so price drops show up
- * without a reload. The list is read each time the menu opens.
+ * Header bell: the five latest, read each time the menu opens. The unread
+ * count is shared with the sidebar and the notification center.
  */
-export function NotificationMenu({ unread: initial }: { unread: number | null }) {
+export function NotificationMenu({ href }: { href: string }) {
   const [state, setState] = useState<State>({ status: "idle" });
-  const [unread, setUnread] = useState(initial);
-  const pathname = usePathname();
-  /** Set on a 404, so a server without the routes isn't asked again. */
-  const missing = useRef(false);
-
-  useEffect(() => {
-    async function refresh() {
-      if (missing.current) return;
-      try {
-        setUnread(await notificationsService.unreadCount());
-      } catch (error) {
-        // Keep the last count; a badge is not worth an error message.
-        missing.current = isApiError(error) && error.status === 404;
-      }
-    }
-
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [pathname]);
+  const { unread, markRead: readOne, markAllRead } = useNotifications();
 
   async function load() {
     // Keep showing the last list while it is read again.
@@ -78,15 +58,7 @@ export function NotificationMenu({ unread: initial }: { unread: number | null })
           }
         : current,
     );
-    setUnread((count) => (id ? Math.max((count ?? 1) - 1, 0) : 0));
-
-    try {
-      await (id ? notificationsService.markRead(id) : notificationsService.markAllRead());
-    } catch {
-      toast.error("Couldn't mark that as read. Please try again.");
-      setUnread(await notificationsService.unreadCount().catch(() => initial));
-      void load();
-    }
+    if (!(await (id ? readOne(id) : markAllRead()))) void load();
   }
 
   return (
@@ -136,7 +108,7 @@ export function NotificationMenu({ unread: initial }: { unread: number | null })
           state.items.map((item) => (
             <DropdownMenuItem
               key={item.id}
-              className="flex flex-col items-start gap-0.5"
+              className="flex items-start gap-2"
               onClick={() => {
                 if (!item.isRead) void markRead(item.id);
               }}
@@ -144,25 +116,29 @@ export function NotificationMenu({ unread: initial }: { unread: number | null })
                 ? { render: <Link href={item.link} />, nativeButton: false }
                 : {})}
             >
-              <span
-                className={cn(
-                  "text-sm text-ink",
-                  item.isRead ? "font-medium" : "font-bold",
-                )}
-              >
-                {item.type === "price_drop" ? (
-                  <TrendingDown className="mr-1.5 inline size-4 text-success" aria-hidden="true" />
-                ) : null}
-                {item.title}
-                {item.isRead ? null : <span className="sr-only"> (unread)</span>}
-              </span>
-              <span className="text-xs text-ink-500">{item.message}</span>
-              <span className="text-xs text-ink-500">
-                {formatRelativeTime(item.createdAt)}
+              <NotificationIcon type={item.type} className="size-8" />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span
+                  className={cn("text-sm text-ink", item.isRead ? "font-medium" : "font-bold")}
+                >
+                  {item.title}
+                  {item.isRead ? null : <span className="sr-only"> (unread)</span>}
+                </span>
+                <span className="text-xs text-ink-500">{item.message}</span>
+                <span className="text-xs text-ink-500">
+                  {formatRelativeTime(item.createdAt)}
+                </span>
               </span>
             </DropdownMenuItem>
           ))
         )}
+        <DropdownMenuItem
+          className="justify-center font-semibold text-primary"
+          render={<Link href={href} />}
+          nativeButton={false}
+        >
+          View all notifications
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

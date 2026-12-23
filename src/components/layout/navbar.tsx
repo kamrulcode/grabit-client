@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/92 backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Logo className="shrink-0" />
 
         <NavLinks />
@@ -46,7 +46,7 @@ export function Navbar() {
           </div>
         </form>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0 lg:ml-auto xl:ml-0">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0 lg:ml-auto xl:ml-0">
           <Link
             href="/listings"
             aria-label="Search listings"

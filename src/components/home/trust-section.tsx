@@ -62,7 +62,7 @@ export function TrustSection() {
           ))}
         </ul>
 
-        <p className="mt-8 text-center text-xs text-ink-300">
+        <p className="mt-8 text-center text-xs text-ink-500">
           These are the platform&apos;s designed safeguards. Payment, review and approval
           flows are documented but not yet connected in this build.
         </p>

@@ -48,7 +48,7 @@ export function HowItWorks() {
             >
               <span
                 aria-hidden="true"
-                className="font-mono text-sm font-bold tabular-nums text-ink-300"
+                className="font-mono text-sm font-bold tabular-nums text-ink-500"
               >
                 {step}
               </span>

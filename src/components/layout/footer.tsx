@@ -61,7 +61,7 @@ export function Footer() {
               Get new listings in your inbox
             </h2>
             <p className="mt-1 text-sm text-band-foreground/60">
-              We never share your email address.
+              Email sign-up isn&apos;t available yet.
             </p>
           </div>
 
@@ -72,18 +72,19 @@ export function Footer() {
             <Input
               id="newsletter-email"
               type="email"
+              disabled
               placeholder="you@example.com"
-              className="border-band-foreground/20 bg-band-foreground/10 text-band-foreground placeholder:text-band-foreground/40 md:w-72"
+              className="border-band-foreground/20 bg-band-foreground/10 text-band-foreground placeholder:text-band-foreground/70 md:w-72"
             />
-            <Button variant="brand" className="shrink-0">
+            <Button type="button" variant="brand" className="shrink-0" disabled>
               Subscribe
             </Button>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-band-foreground/15 pt-6 text-xs text-band-foreground/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-band-foreground/15 pt-6 text-xs text-band-foreground/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {siteConfig.domain}. All rights reserved.</p>
-          <p className="text-band-foreground/40">
+          <p className="text-band-foreground/70">
             Built as a documentation-driven marketplace project.
           </p>
         </div>

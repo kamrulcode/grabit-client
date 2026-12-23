@@ -21,7 +21,10 @@ export function Logo({ markOnly = false, tone = "default", className }: LogoProp
     <Link
       href="/"
       aria-label="Grabit home"
-      className={cn("inline-flex items-center gap-2.5 outline-none", className)}
+      className={cn(
+        "inline-flex items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        className,
+      )}
     >
       <span
         aria-hidden="true"

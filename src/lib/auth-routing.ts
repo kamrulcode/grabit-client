@@ -52,7 +52,7 @@ export type AccountMenuItemId =
   | "dashboard"
   | "listings"
   | "orders"
-  | "profile";
+  | "notifications";
 
 export interface AccountMenuItem {
   id: AccountMenuItemId;
@@ -86,25 +86,22 @@ export function accountMenuFor(user: SessionUserLike): AccountMenuItem[] {
 
   if (user.role === "admin") {
     items.push({ id: "orders", label: "All orders", href: "/dashboard/admin/orders" });
-    return items;
+  } else {
+    items.push({
+      id: "orders",
+      label: user.role === "seller" ? "My purchases" : "My orders",
+      href:
+        user.role === "seller"
+          ? "/dashboard/seller/purchases"
+          : "/dashboard/user/orders",
+    });
   }
 
+  const area = user.role === "admin" || user.role === "seller" ? user.role : "user";
   items.push({
-    id: "orders",
-    label: user.role === "seller" ? "My purchases" : "My orders",
-    href:
-      user.role === "seller"
-        ? "/dashboard/seller/purchases"
-        : "/dashboard/user/orders",
-  });
-
-  items.push({
-    id: "profile",
-    label: "Profile settings",
-    href:
-      user.role === "seller"
-        ? "/dashboard/seller/profile"
-        : "/dashboard/user/profile",
+    id: "notifications",
+    label: "Notifications",
+    href: `/dashboard/${area}/notifications`,
   });
 
   return items;

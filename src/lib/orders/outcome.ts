@@ -19,7 +19,8 @@ export function orderFailure(error: unknown): OrderFailure {
   if (isMissingRoute(error)) return "unavailable";
   if (!isApiError(error)) return "error";
   if (error.status === 403) return "forbidden";
-  if (error.status === 404 || error.status === 400) return "missing";
+  // 422 is how the API answers a malformed id.
+  if ([400, 404, 422].includes(error.status ?? 0)) return "missing";
   return "error";
 }
 

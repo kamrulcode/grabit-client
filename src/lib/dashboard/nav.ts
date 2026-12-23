@@ -1,4 +1,5 @@
 import {
+  Bell,
   ClipboardList,
   CreditCard,
   Heart,
@@ -31,6 +32,7 @@ export const BUYER_NAV: DashboardNavItem[] = [
   { label: "My reviews", icon: Star },
   { label: "Messages", icon: MessageSquare, href: "/dashboard/user/messages" },
   { label: "Wishlist", icon: Heart, href: "/dashboard/user/wishlist" },
+  { label: "Notifications", icon: Bell, href: "/dashboard/user/notifications" },
   { label: "Become a seller", icon: Store, href: "/dashboard/user/become-seller" },
   { label: "Profile settings", icon: Settings },
 ];
@@ -45,6 +47,7 @@ export const SELLER_NAV: DashboardNavItem[] = [
   { label: "My purchases", icon: ShoppingBag, href: "/dashboard/seller/purchases" },
   { label: "Messages", icon: MessageSquare, href: "/dashboard/seller/messages" },
   { label: "Wishlist", icon: Heart, href: "/dashboard/seller/wishlist" },
+  { label: "Notifications", icon: Bell, href: "/dashboard/seller/notifications" },
   { label: "Profile settings", icon: Settings },
 ];
 
@@ -58,6 +61,7 @@ export const ADMIN_NAV: DashboardNavItem[] = [
   { label: "Orders", icon: Receipt, href: "/dashboard/admin/orders" },
   { label: "Transactions", icon: CreditCard, href: "/dashboard/admin/transactions" },
   { label: "Reviews", icon: Star, href: "/dashboard/admin/reviews" },
+  { label: "Notifications", icon: Bell, href: "/dashboard/admin/notifications" },
 ];
 
 export function dashboardNavFor(pathname: string): DashboardNavItem[] {
