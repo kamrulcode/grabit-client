@@ -51,8 +51,10 @@ npx tsc --noEmit  # type check (after a build or `npx next typegen`)
 | `BETTER_AUTH_URL` | Must match the API's value exactly: it is the token issuer |
 | `BETTER_AUTH_SECRET` | 32 or more random bytes |
 | `MONGODB_URI` | Sessions and users |
+| `MONGODB_DB_NAME` | Optional. Database to use, whatever the URI names (default `grabit`). Must match the API's |
+| `MONGODB_MAX_POOL_SIZE` | Optional. Most connections one instance opens (default 10) |
 
-The last three are server-only. Anything prefixed `NEXT_PUBLIC_` is inlined
+Everything from `BETTER_AUTH_URL` down is server-only. Anything prefixed `NEXT_PUBLIC_` is inlined
 into the browser bundle, so no secret ever gets that prefix. Cloudinary, Gemini,
 SMTP and payment credentials belong to the API, not here.
 
@@ -313,6 +315,15 @@ download. Browsers without a built-in PDF viewer get the download only.
 ---
 
 ## Deployment notes
+
+- `src/lib/mongodb.ts` holds the one MongoDB client. Anything that queries
+  awaits `connectMongo()` first: the driver's own automatic connect cannot
+  recover once a first attempt has failed. Better Auth does this in its
+  `before` hook.
+- Atlas must allow the host under Network Access. Vercel has no fixed outbound
+  IP, so there that means `0.0.0.0/0`; on a VPS, allow the server's address.
+- On a VPS run `next start` under a process manager (systemd or pm2), so it is
+  restarted if it exits.
 
 - Build with the API reachable: the homepage is prerendered and refreshed every
   5 minutes, so a build without it shows error states until the first refresh.

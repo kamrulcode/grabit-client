@@ -2,13 +2,13 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
-import { MongoClient } from "mongodb";
 
 import {
   PASSWORD_POLICY_MESSAGE,
   isPasswordAcceptable,
   resolveSignUpRole,
 } from "@/lib/auth-hooks";
+import { connectMongo, mongoClient, mongoDb } from "@/lib/mongodb";
 
 /**
  * Better Auth server configuration (docs/09).
@@ -33,26 +33,14 @@ const baseURL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
-// Fallbacks keep `next build` working before env vars are configured; in any
-// real deployment MONGODB_URI / BETTER_AUTH_SECRET / BETTER_AUTH_URL must be
-// set (see .env.local.example). The Mongo client connects lazily, so merely
-// importing this module opens no connection.
-const mongodbUri =
-  process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/grabit";
-
-const globalForAuth = globalThis as { __grabitMongoClient?: MongoClient };
-const client =
-  globalForAuth.__grabitMongoClient ?? new MongoClient(mongodbUri);
-globalForAuth.__grabitMongoClient = client;
-
-const db = client.db();
-
+// MONGODB_URI, BETTER_AUTH_SECRET and BETTER_AUTH_URL must be set in any real
+// deployment (see .env.local.example).
 export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [baseURL],
-  database: mongodbAdapter(db, {
-    client,
+  database: mongodbAdapter(mongoDb, {
+    client: mongoClient,
     // `users`, `sessions`, `accounts`, `verifications`, `jwks` (docs/07).
     usePlural: true,
     // Standalone/local mongod has no replica set and cannot run transactions;
@@ -114,14 +102,38 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    // Password policy at the backend boundary (docs/09 §4.2): at least 6
-    // characters with at least one uppercase and one lowercase letter. The
-    // register form validates the same rules for UX; this hook is enforcement.
+    // Runs ahead of every endpoint, over HTTP and through `auth.api.*`.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-up/email") return;
-      const body = ctx.body as { password?: unknown } | undefined;
-      if (!isPasswordAcceptable(body?.password)) {
-        throw new APIError("BAD_REQUEST", { message: PASSWORD_POLICY_MESSAGE });
+      // Password policy at the backend boundary (docs/09 §4.2): at least 6
+      // characters with at least one uppercase and one lowercase letter. The
+      // register form validates the same rules for UX; this is enforcement.
+      if (ctx.path === "/sign-up/email") {
+        const body = ctx.body as { password?: unknown } | undefined;
+        if (!isPasswordAcceptable(body?.password)) {
+          throw new APIError("BAD_REQUEST", {
+            message: PASSWORD_POLICY_MESSAGE,
+          });
+        }
+      }
+
+      // A visitor with no session cookie is answered without a query, so
+      // public pages do not wait on the database.
+      const cookie = ctx.headers?.get("cookie") ?? "";
+      if (
+        ctx.path === "/get-session" &&
+        !cookie.includes(ctx.context.authCookies.sessionToken.name)
+      ) {
+        return;
+      }
+
+      try {
+        await connectMongo();
+      } catch (error) {
+        // The name only: the driver's message can include cluster hosts.
+        console.error(`MongoDB connection failed (${(error as Error).name})`);
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          message: "The service is temporarily unavailable. Please try again.",
+        });
       }
     }),
   },
