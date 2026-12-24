@@ -38,8 +38,8 @@ export function ListingCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[transform,border-color,box-shadow] duration-200",
-        "hover:-translate-y-0.5 hover:border-primary hover:shadow-md",
+        "group relative flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[translate,border-color,box-shadow] duration-300",
+        "hover:-translate-y-1 hover:border-primary hover:shadow-md",
         "focus-within:border-primary focus-within:shadow-md",
         className,
       )}
@@ -55,7 +55,7 @@ export function ListingCard({
             sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             priority={priority}
             className={cn(
-              "object-cover transition-transform duration-200 group-hover:scale-[1.03]",
+              "object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]",
               unavailable && "opacity-45 grayscale",
             )}
           />

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { BrandMarquee } from "@/components/home/brand-marquee";
 import {
   CategorySection,
   CategorySectionFallback,
@@ -8,14 +9,15 @@ import {
   FeaturedListings,
   FeaturedListingsFallback,
 } from "@/components/home/featured-listings";
+import { FlashSale } from "@/components/home/flash-sale";
 import { HeroSection } from "@/components/home/hero-section";
-import { HowItWorks } from "@/components/home/how-it-works";
-import { PromotionalSection } from "@/components/home/promotional-section";
+import { PromoBanner } from "@/components/home/promo-banner";
+import { SafeguardsSection } from "@/components/home/safeguards-section";
+import { StepsSection } from "@/components/home/steps-section";
 import {
   TestimonialsSection,
   TestimonialsSectionFallback,
 } from "@/components/home/testimonials-section";
-import { TrustSection } from "@/components/home/trust-section";
 
 /**
  * The API-backed sections each sit in their own Suspense boundary, so the
@@ -28,22 +30,24 @@ export default function HomePage() {
     <>
       <HeroSection />
 
-      <Suspense fallback={<CategorySectionFallback />}>
-        <CategorySection />
-      </Suspense>
-
       <Suspense fallback={<FeaturedListingsFallback />}>
         <FeaturedListings />
       </Suspense>
 
-      <HowItWorks />
-      <PromotionalSection />
+      <PromoBanner />
+      <FlashSale />
+
+      <Suspense fallback={<CategorySectionFallback />}>
+        <CategorySection />
+      </Suspense>
+
+      <BrandMarquee />
+      <StepsSection />
+      <SafeguardsSection />
 
       <Suspense fallback={<TestimonialsSectionFallback />}>
         <TestimonialsSection />
       </Suspense>
-
-      <TrustSection />
     </>
   );
 }

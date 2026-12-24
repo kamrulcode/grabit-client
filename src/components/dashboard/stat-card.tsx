@@ -1,12 +1,17 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
+import { hoverLift } from "@/components/motion/styles";
+import { cn } from "@/lib/utils";
+
 export function StatCard({
   label,
   value,
   hint,
   icon: Icon,
   href,
+  index,
 }: {
   label: string;
   /** Null when the figure could not be loaded — never shown as zero. */
@@ -15,9 +20,17 @@ export function StatCard({
   icon: LucideIcon;
   /** Makes the whole card a link to the detail. */
   href?: string;
+  /** Position in its row, to stagger the entrance. */
+  index?: number;
 }) {
   return (
-    <div className="relative rounded-md border border-line bg-surface p-4 has-[a:hover]:border-primary sm:p-5">
+    <Reveal
+      index={index}
+      className={cn(
+        "relative rounded-md border border-line bg-surface p-4 has-[a:hover]:border-primary sm:p-5",
+        href && hoverLift,
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
         <dt className="text-sm font-medium text-ink-500">
           {href ? (
@@ -41,6 +54,6 @@ export function StatCard({
         )}
       </dd>
       <dd className="mt-1 text-xs text-ink-500">{hint}</dd>
-    </div>
+    </Reveal>
   );
 }

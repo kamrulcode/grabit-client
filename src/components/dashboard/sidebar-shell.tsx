@@ -7,6 +7,7 @@ import { DashboardPageTitle } from "@/components/dashboard/page-title";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { MessagesLink } from "@/components/messaging/messages-link";
 import { MessagingProvider } from "@/components/messaging/messaging-provider";
+import { PageTransition } from "@/components/motion/page-transition";
 import { NotificationsProvider } from "@/components/notifications/notifications-provider";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -49,7 +50,9 @@ export function SidebarShell({
         </header>
 
         <main id="main" className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="mx-auto max-w-6xl">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </main>
       </div>
       </NotificationsProvider>

@@ -41,7 +41,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
           "bg-[radial-gradient(circle,var(--brand),transparent_70%)]",
           "transition-[opacity,transform] duration-500",
           "group-hover:scale-100 group-hover:opacity-40",
-          "dark:bg-[radial-gradient(circle,#8aa4ff,transparent_70%)]",
+          "dark:bg-[radial-gradient(circle,var(--ink-500),transparent_70%)]",
         )}
       />
 

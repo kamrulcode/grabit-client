@@ -52,7 +52,8 @@ export type AccountMenuItemId =
   | "dashboard"
   | "listings"
   | "orders"
-  | "notifications";
+  | "notifications"
+  | "profile";
 
 export interface AccountMenuItem {
   id: AccountMenuItemId;
@@ -103,6 +104,15 @@ export function accountMenuFor(user: SessionUserLike): AccountMenuItem[] {
     label: "Notifications",
     href: `/dashboard/${area}/notifications`,
   });
+
+  // Admins have no profile page (docs/05 §33).
+  if (area !== "admin") {
+    items.push({
+      id: "profile",
+      label: "Profile settings",
+      href: `/dashboard/${area}/profile`,
+    });
+  }
 
   return items;
 }

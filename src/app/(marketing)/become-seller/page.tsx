@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ShieldCheck, Store, Wallet } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
 import {
   SellerApplication,
   SellerApplicationSkeleton,
@@ -29,14 +30,14 @@ function WhySell() {
       <div>
         <h2 className="font-display text-lg font-bold text-ink">Why sell on Grabit</h2>
         <ul className="mt-4 flex flex-col gap-4">
-          {benefits.map(({ Icon, title, text }) => (
-            <li key={title} className="flex gap-3">
+          {benefits.map(({ Icon, title, text }, index) => (
+            <Reveal as="li" from="left" key={title} index={index} className="flex gap-3">
               <Icon className="size-6 shrink-0 text-primary" aria-hidden="true" />
               <div>
                 <p className="font-medium text-ink">{title}</p>
                 <p className="text-sm text-ink-500">{text}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

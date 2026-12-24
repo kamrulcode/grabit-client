@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ClipboardCheck, Lock } from "lucide-react";
 
+import { PageTransition } from "@/components/motion/page-transition";
+import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { getSessionUser } from "@/lib/auth-guard";
@@ -57,7 +59,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           <Logo tone="inverted" />
         </div>
 
-        <div className="relative mt-auto max-w-md">
+        <Reveal from="left" className="relative mt-auto max-w-md">
           <p className="text-overline uppercase text-brand">Grabit marketplace</p>
           <p className="mt-4 font-display text-display-md text-balance text-band-foreground">
             Someone out there wants what you stopped using.
@@ -66,11 +68,11 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             Join a community marketplace where sellers are verified, listings are
             checked, and buyers know exactly who they are dealing with.
           </p>
-        </div>
+        </Reveal>
 
         <ul className="relative mt-12 flex flex-col gap-5 border-t border-band-foreground/15 pt-8">
-          {assurances.map(({ title, description, Icon }) => (
-            <li key={title} className="flex items-start gap-4">
+          {assurances.map(({ title, description, Icon }, index) => (
+            <Reveal as="li" from="left" delay={0.15} index={index} key={title} className="flex items-start gap-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-full border border-band-foreground/20 text-brand">
                 <Icon className="size-4.5" aria-hidden="true" />
               </span>
@@ -78,7 +80,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
                 <p className="text-sm font-semibold text-band-foreground">{title}</p>
                 <p className="mt-0.5 text-sm text-band-foreground/60">{description}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </aside>
@@ -103,7 +105,9 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         </header>
 
         <main id="main" className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8 sm:py-12">
-          <div className="w-full max-w-md">{children}</div>
+          <div className="w-full max-w-md">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </main>
       </div>
     </div>

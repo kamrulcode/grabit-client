@@ -10,6 +10,7 @@ import { PurchaseCta } from "@/components/listing-detail/purchase-cta";
 import { RelatedListings } from "@/components/listing-detail/related-listings";
 import { ReviewSection, ReviewSectionFallback } from "@/components/listing-detail/review-section";
 import { SellerCard } from "@/components/listing-detail/seller-card";
+import { Reveal } from "@/components/motion/reveal";
 import { StickyGrabBar } from "@/components/listing-detail/sticky-grab-bar";
 import { ConditionStamp } from "@/components/shared/condition-stamp";
 import { MessageSellerButton } from "@/components/messaging/message-seller-button";
@@ -155,14 +156,14 @@ export default async function ListingPage({ params }: Props) {
         </aside>
 
         <div className="min-w-0 space-y-10 lg:col-span-7">
-          <section aria-labelledby="description-heading">
+          <Reveal as="section" aria-labelledby="description-heading">
             <h2 id="description-heading" className="font-display text-2xl font-bold text-ink">Description</h2>
             <p className="mt-3 max-w-[68ch] whitespace-pre-line leading-relaxed text-ink-700">
               {listing.description}
             </p>
-          </section>
+          </Reveal>
 
-          <section aria-labelledby="details-heading">
+          <Reveal as="section" aria-labelledby="details-heading">
             <h2 id="details-heading" className="font-display text-2xl font-bold text-ink">Details</h2>
             <dl className="mt-3 divide-y divide-line rounded-md border border-line bg-surface">
               {specs.map(([label, value]) => (
@@ -172,7 +173,7 @@ export default async function ListingPage({ params }: Props) {
                 </div>
               ))}
             </dl>
-          </section>
+          </Reveal>
 
           <Suspense fallback={<ReviewSectionFallback />}>
             <ReviewSection seller={listing.seller} />

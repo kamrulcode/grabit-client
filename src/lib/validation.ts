@@ -134,6 +134,21 @@ export function validateBusinessDescription(value: string): string | undefined {
   return undefined;
 }
 
+/** docs/08 §3.2. Phone and address are optional. */
+export const ADDRESS_MAX = 200;
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+
+/** The number as the API stores it: without spaces or dashes. */
+export function normalizePhone(value: string): string {
+  return value.replace(/[\s-]/g, "");
+}
+
+export function validatePhone(value: string): string | undefined {
+  const phone = normalizePhone(value);
+  if (!phone || /^(\+880|0)1[3-9]\d{8}$/.test(phone)) return undefined;
+  return "Enter a valid Bangladeshi number, like 01712345678";
+}
+
 /** docs/08 §14. The server also checks the file's real content. */
 export const DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 /** Kept under the ~4.5 MB request body cap of the API's serverless host. */

@@ -55,7 +55,7 @@ export function ListingGridSkeleton({ count = 8 }: { count?: number }) {
 export function CategoryCardSkeleton() {
   return (
     <div className="flex h-full flex-col rounded-md border border-line bg-surface p-5 sm:p-6">
-      <Skeleton className="size-11 rounded-full" />
+      <Skeleton className="aspect-[4/3] w-full" />
       <Skeleton className="mt-4 h-6 w-28" />
       <Skeleton className="mt-2 h-4 w-full" />
       <Skeleton className="mt-auto h-3 w-24 pt-4" />

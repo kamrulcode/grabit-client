@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal";
 import { ListingCard } from "@/components/shared/listing-card";
 import { listingsService } from "@/lib/api";
 
@@ -31,10 +32,10 @@ export async function RelatedListings({
         More in this category
       </h2>
       <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-        {listings.map((listing) => (
-          <li key={listing.id} className="h-full">
+        {listings.map((listing, index) => (
+          <Reveal as="li" key={listing.id} index={index} className="h-full">
             <ListingCard listing={listing} />
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

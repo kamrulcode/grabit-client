@@ -67,9 +67,9 @@ export default async function AdminTransactionsPage({
         query={{ ...filters, limit: ADMIN_PAGE_SIZE }}
         header={({ total, totals }) => (
           <dl className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Total paid" icon={ArrowUpRight} value={money(totals.paid)} hint={`${total} transactions match`} />
-            <StatCard label="Total refunded" icon={ArrowDownLeft} value={money(totals.refunded)} hint="Under these filters" />
-            <StatCard label="Net revenue" icon={Wallet} value={money(totals.net)} hint="Paid less refunded" />
+            <StatCard index={0} label="Total paid" icon={ArrowUpRight} value={money(totals.paid)} hint={`${total} transactions match`} />
+            <StatCard index={1} label="Total refunded" icon={ArrowDownLeft} value={money(totals.refunded)} hint="Under these filters" />
+            <StatCard index={2} label="Net revenue" icon={Wallet} value={money(totals.net)} hint="Paid less refunded" />
           </dl>
         )}
         rowKey={(p) => p.id}

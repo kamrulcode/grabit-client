@@ -26,42 +26,32 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label="Dashboard">
         <ul className="flex flex-col gap-1">
           {items.map(({ label, icon: Icon, href }) => {
-            const active = Boolean(href) && href === current?.href;
+            const active = href === current?.href;
             const unread = Icon === MessageSquare ? messages : Icon === Bell ? notifications : 0;
 
             return (
               <li key={label}>
-                {href ? (
-                  <Link
-                    href={href}
-                    onClick={onNavigate}
-                    aria-current={href === pathname ? "page" : undefined}
-                    className={cn(
-                      ITEM,
-                      "transition-colors",
-                      active
-                        ? "bg-primary-tint text-primary"
-                        : "text-ink-700 hover:bg-secondary hover:text-ink",
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden="true" />
-                    {label}
-                    {unread ? (
-                      <>
-                        <UnreadBadge count={unread} className="ml-auto" />
-                        <span className="sr-only">, {unread} unread</span>
-                      </>
-                    ) : null}
-                  </Link>
-                ) : (
-                  <span className={cn(ITEM, "text-ink-500")}>
-                    <Icon className="size-4" aria-hidden="true" />
-                    {label}
-                    <span className="ml-auto rounded-sm border border-line px-1.5 py-0.5 text-overline uppercase">
-                      Soon
-                    </span>
-                  </span>
-                )}
+                <Link
+                  href={href}
+                  onClick={onNavigate}
+                  aria-current={href === pathname ? "page" : undefined}
+                  className={cn(
+                    ITEM,
+                    "transition-colors",
+                    active
+                      ? "bg-primary-tint text-primary"
+                      : "text-ink-700 hover:bg-secondary hover:text-ink",
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                  {unread ? (
+                    <>
+                      <UnreadBadge count={unread} className="ml-auto" />
+                      <span className="sr-only">, {unread} unread</span>
+                    </>
+                  ) : null}
+                </Link>
               </li>
             );
           })}

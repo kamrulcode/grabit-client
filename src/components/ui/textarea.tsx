@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 /** Matches `Input` (docs/04 §6.2). */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {

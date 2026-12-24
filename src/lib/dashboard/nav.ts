@@ -21,20 +21,19 @@ import {
 export interface DashboardNavItem {
   label: string;
   icon: LucideIcon;
-  /** Omitted while the page does not exist, so nothing links to a 404. */
-  href?: string;
+  href: string;
 }
 
 /** Buyer sidebar — docs/05 §17. */
 export const BUYER_NAV: DashboardNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/user" },
   { label: "My orders", icon: ClipboardList, href: "/dashboard/user/orders" },
-  { label: "My reviews", icon: Star },
+  { label: "My reviews", icon: Star, href: "/dashboard/user/reviews" },
   { label: "Messages", icon: MessageSquare, href: "/dashboard/user/messages" },
   { label: "Wishlist", icon: Heart, href: "/dashboard/user/wishlist" },
   { label: "Notifications", icon: Bell, href: "/dashboard/user/notifications" },
   { label: "Become a seller", icon: Store, href: "/dashboard/user/become-seller" },
-  { label: "Profile settings", icon: Settings },
+  { label: "Profile settings", icon: Settings, href: "/dashboard/user/profile" },
 ];
 
 /** Seller sidebar — docs/05 §24. */
@@ -48,7 +47,7 @@ export const SELLER_NAV: DashboardNavItem[] = [
   { label: "Messages", icon: MessageSquare, href: "/dashboard/seller/messages" },
   { label: "Wishlist", icon: Heart, href: "/dashboard/seller/wishlist" },
   { label: "Notifications", icon: Bell, href: "/dashboard/seller/notifications" },
-  { label: "Profile settings", icon: Settings },
+  { label: "Profile settings", icon: Settings, href: "/dashboard/seller/profile" },
 ];
 
 /** Admin sidebar — docs/05 §33. */
@@ -80,9 +79,8 @@ export function activeDashboardItem(
   return items
     .filter(
       ({ href }) =>
-        href &&
-        (pathname === href ||
-          (href.split("/").length > 3 && pathname.startsWith(`${href}/`))),
+        pathname === href ||
+        (href.split("/").length > 3 && pathname.startsWith(`${href}/`)),
     )
-    .sort((a, b) => b.href!.length - a.href!.length)[0];
+    .sort((a, b) => b.href.length - a.href.length)[0];
 }

@@ -118,6 +118,29 @@ export const reviewsService = {
     return result.data.map(toOwnReview);
   },
 
+  /** One page of the signed-in user's own reviews, newest first. */
+  async minePage(page: number, limit: number, options?: ReadOptions) {
+    const result = await api.list<ApiReview>(endpoints.reviews.mine, {
+      ...options,
+      query: { page, limit },
+    });
+
+    return {
+      reviews: result.data.map(toOwnReview),
+      total: result.meta.total,
+      totalPages: result.meta.totalPages,
+    };
+  },
+
+  /** Allowed for 24 hours after posting; the server enforces it (docs/08 §9.6). */
+  async update(id: string, input: { rating: number; comment: string }) {
+    await api.patch(endpoints.reviews.detail(id), input);
+  },
+
+  async remove(id: string) {
+    await api.delete(endpoints.reviews.detail(id));
+  },
+
   /**
    * Home page testimonials. The endpoint returns an empty array rather than
    * an error when nothing qualifies (docs/08 §9.4), so an empty result is a

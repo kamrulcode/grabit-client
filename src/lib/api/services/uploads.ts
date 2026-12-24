@@ -16,6 +16,24 @@ export function uploadErrorMessage(error: unknown): string {
 }
 
 export const uploadsService = {
+  /** `POST /uploads/avatar` (docs/08 §14). Returns the image's URL. */
+  async avatar(file: File): Promise<string> {
+    const form = new FormData();
+    form.append("file", file);
+
+    const asset = await api.post<UploadedImage | null>(
+      endpoints.uploads.avatar,
+      form,
+      { timeoutMs: UPLOAD_TIMEOUT_MS },
+    );
+
+    if (!asset?.url) {
+      throw new ApiError("The upload did not return an image.", { status: 502 });
+    }
+
+    return asset.url;
+  },
+
   /** One photo per request, so a failure loses only that one. */
   async listingImage(file: File): Promise<UploadedImage> {
     const form = new FormData();

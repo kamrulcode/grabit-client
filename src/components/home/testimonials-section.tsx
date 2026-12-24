@@ -1,86 +1,12 @@
-import Image from "next/image";
-import { Quote } from "lucide-react";
-
-import { TestimonialCardSkeleton } from "@/components/feedback/skeletons";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { StarRating } from "@/components/shared/star-rating";
+import { TestimonialCarousel } from "@/components/home/testimonial-carousel";
+import { sampleTestimonials } from "@/data/home";
 import { reviewsService, type Testimonial } from "@/lib/api";
 
-const TESTIMONIAL_LIMIT = 3;
-
-function SectionShell({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="border-b border-line bg-paper py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="From the community"
-          title="What buyers say"
-          description="Reviews left by buyers after their orders were delivered."
-          align="center"
-        />
-        {children}
-      </div>
-    </section>
-  );
-}
+const TESTIMONIAL_LIMIT = 5;
 
 /** Streamed while the testimonials request is in flight. */
 export function TestimonialsSectionFallback() {
-  return (
-    <SectionShell>
-      <div aria-hidden="true" className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-6">
-        {Array.from({ length: TESTIMONIAL_LIMIT }, (_, i) => (
-          <TestimonialCardSkeleton key={i} />
-        ))}
-      </div>
-    </SectionShell>
-  );
-}
-
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-  return (
-    <figure className="flex h-full flex-col rounded-md border border-line bg-surface p-6">
-      <Quote
-        className="size-6 shrink-0 text-brand-dark"
-        aria-hidden="true"
-        strokeWidth={2.5}
-      />
-
-      <StarRating value={testimonial.rating} />
-
-      <blockquote className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-ink-700">
-        <p className="line-clamp-5">{testimonial.comment}</p>
-      </blockquote>
-
-      <figcaption className="mt-auto flex items-center gap-3 pt-6">
-        {testimonial.reviewerImage ? (
-          <Image
-            src={testimonial.reviewerImage}
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-full bg-primary-tint text-xs font-semibold text-primary"
-          >
-            {testimonial.reviewerName.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-ink">
-            {testimonial.reviewerName}
-          </span>
-          <span className="block truncate text-xs text-ink-500">
-            Bought from {testimonial.sellerName} · {testimonial.postedAgo}
-          </span>
-        </span>
-      </figcaption>
-    </figure>
-  );
+  return <div aria-hidden="true" className="h-[28rem] bg-surface" />;
 }
 
 /**
@@ -88,10 +14,8 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
  * (docs/05 §4 item 6, resolving inconsistency I-13: there is no testimonials
  * collection, so they are sourced from real reviews).
  *
- * The section is **omitted entirely** when there is nothing to show, rather
- * than rendering an empty slot — and a failure is treated the same way, since
- * social proof is optional decoration and an error panel here would be louder
- * than the content it replaces.
+ * With none to show, or when the request fails, the carousel holds sample
+ * slides that say they are samples.
  */
 export async function TestimonialsSection() {
   let testimonials: Testimonial[] = [];
@@ -102,20 +26,23 @@ export async function TestimonialsSection() {
       anonymous: true,
     });
   } catch {
-    return null;
+    testimonials = [];
   }
 
-  if (testimonials.length === 0) return null;
+  if (testimonials.length === 0) {
+    return <TestimonialCarousel slides={sampleTestimonials} sample />;
+  }
 
   return (
-    <SectionShell>
-      <ul className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-6">
-        {testimonials.map((testimonial) => (
-          <li key={testimonial.id} className="h-full">
-            <TestimonialCard testimonial={testimonial} />
-          </li>
-        ))}
-      </ul>
-    </SectionShell>
+    <TestimonialCarousel
+      sample={false}
+      slides={testimonials.map((item) => ({
+        id: item.id,
+        quote: item.comment,
+        name: item.reviewerName,
+        detail: `Bought from ${item.sellerName}`,
+        image: item.reviewerImage,
+      }))}
+    />
   );
 }

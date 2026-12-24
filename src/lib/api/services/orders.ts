@@ -230,6 +230,8 @@ export function toOrderDetail(input: ApiOrderDetail): OrderDetail {
 export interface OrderQuery extends PaginationQuery {
   status?: OrderStatus;
   paymentStatus?: PaymentStatus;
+  /** Buyer's list only: orders with, or still waiting for, a review. */
+  hasReview?: boolean;
 }
 
 /** What `POST /orders` takes besides the listing; the price is never sent. */

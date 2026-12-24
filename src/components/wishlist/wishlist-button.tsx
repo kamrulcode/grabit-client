@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { useWishlist } from "@/components/wishlist/wishlist-provider";
 import { toUserMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
+
+const noSubscribe = () => () => {};
 
 /** Save or unsave a listing: a heart on cards, a labelled button elsewhere. */
 export function WishlistButton({
@@ -25,9 +28,14 @@ export function WishlistButton({
   const router = useRouter();
   const pathname = usePathname();
 
-  if (wishlist.access === "forbidden") return null;
+  // A card that streams in can hydrate after the session has loaded. Matching
+  // the server's markup first stops the button from staying disabled.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const access = hydrated ? wishlist.access : "loading";
 
-  const saved = wishlist.isSaved(listingId);
+  if (access === "forbidden") return null;
+
+  const saved = hydrated && wishlist.isSaved(listingId);
 
   async function change(next: boolean) {
     try {
@@ -60,7 +68,7 @@ export function WishlistButton({
       type="button"
       variant="outline"
       size={labelled ? "lg" : "icon"}
-      disabled={wishlist.access === "loading"}
+      disabled={access === "loading"}
       aria-pressed={saved}
       aria-label={labelled ? undefined : `${saved ? "Remove" : "Save"} ${title} ${saved ? "from" : "to"} wishlist`}
       onClick={handleClick}

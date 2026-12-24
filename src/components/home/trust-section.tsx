@@ -1,13 +1,16 @@
 import { ClipboardCheck, Lock, MessageSquareQuote, UserCheck } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
+import { hoverLift } from "@/components/motion/styles";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { cn } from "@/lib/utils";
 
 /**
  * These describe how the Grabit platform is designed to work, as specified in
  * docs/10-business-workflows.md and docs/11-payment-workflow.md. They are not
  * claims about integrations that are live today — nothing is wired up yet.
  */
-const trustFeatures = [
+export const trustFeatures = [
   {
     title: "Reviewed seller applications",
     description:
@@ -46,10 +49,12 @@ export function TrustSection() {
         />
 
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:gap-6">
-          {trustFeatures.map(({ title, description, Icon }) => (
-            <li
+          {trustFeatures.map(({ title, description, Icon }, index) => (
+            <Reveal
+              as="li"
               key={title}
-              className="flex h-full gap-5 rounded-md border border-line bg-paper p-6 lg:p-8"
+              index={index}
+              className={cn("flex h-full gap-5 rounded-md border border-line bg-paper p-6 lg:p-8", hoverLift)}
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-surface text-primary">
                 <Icon className="size-5" aria-hidden="true" />
@@ -58,7 +63,7 @@ export function TrustSection() {
                 <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-500">{description}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
 

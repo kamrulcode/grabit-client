@@ -1,176 +1,112 @@
-import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Search, ShieldCheck } from "lucide-react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { heroShowcase } from "@/data/showcase";
-import { categoriesService } from "@/lib/api";
+import { HeroVisual } from "@/components/home/hero-visual";
+import { homeContainer, orangeButton, softButton } from "@/components/home/styles";
+import { FloatingCircles } from "@/components/motion/floating-circles";
+import { Reveal } from "@/components/motion/reveal";
+import { SellLink } from "@/components/shared/sell-link";
+import {
+  FacebookMark,
+  InstagramMark,
+  LinkedInMark,
+  XMark,
+} from "@/components/shared/social-icons";
+import { cn } from "@/lib/utils";
 
-const trustStrip = [
-  { value: "Approved", label: "every seller, by an admin" },
-  { value: "Reviewed", label: "every listing, before it goes live" },
+const socials = [
+  { label: "Grabit on Facebook", Icon: FacebookMark },
+  { label: "Grabit on Instagram", Icon: InstagramMark },
+  { label: "Grabit on X", Icon: XMark },
+  { label: "Grabit on LinkedIn", Icon: LinkedInMark },
 ];
-
-/** Shortcuts to real categories; the row is left out if they can't be read. */
-async function CategoryShortcuts() {
-  const categories = await categoriesService
-    .list({ limit: 5 }, { next: { revalidate: 300 }, anonymous: true })
-    .catch(() => []);
-  if (categories.length === 0) return null;
-
-  return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
-      <span className="text-xs font-medium text-ink-500">Browse:</span>
-      {categories.map((category) => (
-        <Link
-          key={category.id}
-          href={`/categories/${category.slug}`}
-          className="rounded-full bg-secondary px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:bg-band hover:text-brand"
-        >
-          {category.name}
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-paper">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-grain opacity-[0.025]"
-      />
+    <section className="relative overflow-hidden bg-paper">
+      <FloatingCircles />
+      <div className={cn(homeContainer, "relative")}>
+        <div className="mx-auto grid max-w-[71rem] grid-cols-[minmax(0,1fr)] items-center gap-10 pb-14 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
+          <div>
+            <Reveal from="left" className="flex">
+              <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-ink shadow-sm dark:border dark:border-line dark:text-brand">
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                Verified sellers · moderated listings
+              </p>
+            </Reveal>
 
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
-        {/* Copy — 7 of 12 columns on desktop */}
-        <div className="lg:col-span-7 lg:pr-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-overline uppercase text-primary">
-            <ShieldCheck className="size-3.5" aria-hidden="true" />
-            Verified sellers · moderated listings
-          </p>
+            <Reveal from="left" delay={0.1}>
+              <h1 className="mt-5 font-sans text-[clamp(2.25rem,1rem+3.6vw,3.375rem)] font-bold leading-[1.06] tracking-[-0.03em] text-ink">
+                Buy and sell
 
-          <h1 className="mt-6 font-display text-display-xl text-balance text-ink">
-            Buy and sell pre-owned things{" "}
-            <span className="relative inline-block">
-              <span className="relative z-10">worth keeping</span>
-              {/* Motif #3 — the lime swash, used exactly once per page */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 300 24"
-                preserveAspectRatio="none"
-                className="absolute inset-x-0 bottom-0.5 z-0 h-[0.38em] w-full text-brand"
+                <br /> <span className="whitespace-nowrap">pre-owned</span> things
+                <span className="block italic text-brand-dark dark:text-brand">
+                  worth keeping
+                </span>
+              </h1>
+            </Reveal>
+
+            <Reveal from="left" delay={0.2}>
+              <p className="mt-3 max-w-md text-sm leading-7 text-pretty text-ink-500">
+                Grabit is a community marketplace for second-hand goods. Every seller is approved by
+                an admin and every listing is reviewed before it goes live — so you always know who
+                you are buying from.
+              </p>
+            </Reveal>
+
+            <Reveal from="left" delay={0.3}>
+              {/* A plain GET form: the browse page reads `?search=` from the URL. */}
+              <form
+                action="/listings"
+                role="search"
+                className="mt-5 flex max-w-md items-center gap-2 rounded-full bg-surface p-1 pl-4 shadow-md dark:border dark:border-line dark:bg-paper-200"
               >
-                <path
-                  d="M2 17C64 7 126 4 298 9"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </h1>
-
-          <p className="mt-5 max-w-xl text-body-lg text-pretty text-ink-500">
-            Grabit is a community marketplace for second-hand goods. Every seller is
-            approved by an admin and every listing is reviewed before it goes live — so
-            you always know who you are buying from.
-          </p>
-
-          {/* A plain GET form: the browse page reads `?search=` from the URL. */}
-          <form action="/listings" role="search" className="mt-8 max-w-xl">
-            <label htmlFor="hero-search" className="sr-only">
-              Search for a product
-            </label>
-            <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-2 sm:flex-row sm:items-center sm:rounded-full sm:p-2">
-              <div className="relative flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-ink-300"
-                  aria-hidden="true"
-                />
-                <Input
+                <label htmlFor="hero-search" className="sr-only">
+                  Search for a product
+                </label>
+                <Search className="size-4 shrink-0 text-ink-300" aria-hidden="true" />
+                <input
                   id="hero-search"
                   name="search"
                   type="search"
                   placeholder="Try “iPhone 13”, “study table”, “mountain bike”"
-                  className="h-12 border-transparent bg-transparent pl-11 text-base focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-10 min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-500"
                 />
-              </div>
-              <Button type="submit" size="default" className="h-12 sm:rounded-full">
-                Search
-              </Button>
-            </div>
+                <button type="submit" className={cn(orangeButton, "h-10 px-5 text-xs")}>
+                  Search
+                </button>
+              </form>
+            </Reveal>
 
-            <Suspense fallback={null}>
-              <CategoryShortcuts />
-            </Suspense>
-          </form>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/listings" className={buttonVariants({ size: "lg" })}>
-              Explore products
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/register"
-              className={buttonVariants({ size: "lg", variant: "brand" })}
-            >
-              Start selling
-            </Link>
+            <Reveal from="left" delay={0.4} className="mt-5 flex flex-wrap gap-3">
+              <Link href="/listings" className={cn(orangeButton, "shadow-md")}>
+                Explore products
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <SellLink className={softButton} />
+            </Reveal>
           </div>
 
-          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6">
-            {trustStrip.map((item) => (
-              <div key={item.label}>
-                <dt className="sr-only">{item.label}</dt>
-                <dd>
-                  <span className="block font-mono text-2xl font-bold tabular-nums text-ink">
-                    {item.value}
-                  </span>
-                  <span className="text-sm text-ink-500">{item.label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* The padding keeps the artwork clear of the social links. */}
+          <div className="xl:pr-6">
+            <HeroVisual />
+          </div>
         </div>
 
-        {/* Media collage — 5 of 12 columns, bleeding past the container edge */}
-        <div className="relative lg:col-span-5">
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-6 -left-6 -z-10 size-40 rounded-tr-[9999px] bg-brand/70 lg:size-52"
-          />
-
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:-mr-8 xl:-mr-20">
-            {heroShowcase.map((item, index) => (
-              <figure
-                key={item.id}
-                className={
-                  index % 2 === 0
-                    ? "overflow-hidden rounded-lg border border-line bg-surface lg:translate-y-6"
-                    : "overflow-hidden rounded-lg border border-line bg-surface"
-                }
+        {/* Placeholder links — no accounts are connected yet. */}
+        <ul className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-1 rounded-full bg-ink p-1.5 text-paper xl:right-8 xl:flex dark:bg-surface dark:text-ink">
+          {socials.map(({ label, Icon }) => (
+            <li key={label}>
+              <Link
+                href="#"
+                aria-label={label}
+                className="grid size-7 place-items-center rounded-full transition-colors hover:text-brand"
               >
-                <div className="relative aspect-[4/5] overflow-hidden bg-paper-200 sm:aspect-[4/3] lg:aspect-[4/5]">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    sizes="(min-width: 1024px) 20vw, 45vw"
-                    priority={index < 2}
-                    className="object-cover"
-                  />
-                </div>
-                <figcaption className="truncate px-3.5 py-3 text-sm font-semibold text-ink">
-                  {item.label}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
+                <Icon className="size-3.5" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

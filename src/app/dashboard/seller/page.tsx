@@ -27,10 +27,6 @@ export default async function SellerDashboardPage() {
         description="Manage what you're selling."
       />
 
-      <p className="mt-10 rounded-md border border-line bg-paper-200 p-5 text-sm text-ink-700">
-        Profile settings and sales charts are not built yet.
-      </p>
-
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href={`${SELLER_LISTINGS_PATH}/create`} className={buttonVariants()}>
           Create listing
@@ -40,6 +36,9 @@ export default async function SellerDashboardPage() {
         </Link>
         <Link href={SALES_PATH} className={buttonVariants({ variant: "outline" })}>
           My sales
+        </Link>
+        <Link href="/dashboard/seller/profile" className={buttonVariants({ variant: "outline" })}>
+          Profile settings
         </Link>
       </div>
     </>

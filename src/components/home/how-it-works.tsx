@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CreditCard, PackageCheck, Search, Store } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
+import { hoverLift } from "@/components/motion/styles";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const buyerSteps = [
+export const buyerSteps = [
   {
     step: "01",
     title: "Find a product",
@@ -41,10 +43,12 @@ export function HowItWorks() {
         />
 
         <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {buyerSteps.map(({ step, title, description, Icon }) => (
-            <li
+          {buyerSteps.map(({ step, title, description, Icon }, index) => (
+            <Reveal
+              as="li"
               key={step}
-              className="relative flex h-full flex-col rounded-md border border-line bg-surface p-6 lg:p-8"
+              index={index}
+              className={cn("relative flex h-full flex-col rounded-md border border-line bg-surface p-6 lg:p-8", hoverLift)}
             >
               <span
                 aria-hidden="true"
@@ -59,12 +63,12 @@ export function HowItWorks() {
 
               <h3 className="mt-5 font-display text-xl font-bold text-ink">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{description}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
 
         {/* Seller side of the same story */}
-        <div className="mt-6 flex flex-col gap-6 rounded-md border-[1.5px] border-ink bg-surface p-6 md:flex-row md:items-center md:justify-between lg:p-8">
+        <Reveal className="mt-6 flex flex-col gap-6 rounded-md border-[1.5px] border-ink bg-surface p-6 md:flex-row md:items-center md:justify-between lg:p-8">
           <div className="flex items-start gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-on-brand">
               <Store className="size-5" aria-hidden="true" />
@@ -87,7 +91,7 @@ export function HowItWorks() {
           >
             How selling works
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

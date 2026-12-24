@@ -45,13 +45,18 @@
   --color-primary-dark: var(--primary-dark);
   --color-primary-tint: var(--primary-tint);
 
-  /* Signal Lime — kept as `brand` so shadcn's own `accent`
+  /* Orange accent — kept as `brand` so shadcn's own `accent`
      (its subtle hover token) is not hijacked */
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
-  /* Text that sits ON Signal Lime. Fixed in both themes — lime stays light,
+  /* Text that sits ON the orange. Fixed in both themes — orange stays light,
      so its foreground must never follow `ink`. */
-  --color-on-brand: #101418;
+  --color-on-brand: #0e2639;
+
+  --color-topbar: var(--topbar);
+  --color-subnav: var(--subnav);
+  --color-strip: var(--strip);
+  --color-tape: var(--tape);
 
   --color-clay: var(--clay);
   --color-clay-700: var(--clay-700);
@@ -76,6 +81,9 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --animate-marquee: marquee 30s linear infinite;
   --font-heading: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
 
   --text-display-xl: clamp(2.25rem, 1.2rem + 4.2vw, 3.75rem);
@@ -112,51 +120,62 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Light theme — warm off-white paper, deep ink, Grab Green
+   Light theme — warm off-white paper, deep navy ink, orange accent.
+
+   Palette: #FF914D · #E4DCCC · #FAF8F4 · #FFFFFF · #BACAD4 · #57788F ·
+   #476176 · #264960 · #233B4E · #1B3B53 · #14344C · #102A40 · #0E2639 ·
+   #0B1D2D. Anything else is a tint or shade of those, or a status colour.
    --------------------------------------------------------------------------- */
 :root {
   --radius: 0.625rem;
 
-  --ink: #101418;
-  --ink-700: #2a3138;
-  --ink-500: #5b646d;
-  --ink-300: #9aa3ab;
-  --line: #e3ded3;
-  --paper: #fbfaf7;
+  --ink: #14344c;
+  --ink-700: #264960;
+  --ink-500: #476176;
+  --ink-300: #57788f;
+  --line: #e4dccc;
+  --paper: #faf8f4;
   --paper-200: #f2efe8;
   --surface: #ffffff;
 
-  --primary: #0f6e4c;
-  --primary-dark: #0a4d36;
-  --primary-tint: #e4f2ec;
+  /* Text-safe accent: navy on light, orange on dark */
+  --primary: #14344c;
+  --primary-dark: #0e2639;
+  --primary-tint: #e8eef1;
 
-  --brand: #d7f27a;
-  --brand-dark: #b9d94f;
+  --brand: #ff914d;
+  --brand-dark: #f57b2f;
 
-  --clay: #c75b39;
-  --clay-700: #a8452a;
-  --clay-tint: #f7eae4;
+  --clay: #c2541c;
+  --clay-700: #a84714;
+  --clay-tint: #fff0e6;
 
-  --band: #101418;
-  --band-foreground: #fbfaf7;
+  --band: #14344c;
+  --band-foreground: #faf8f4;
+
+  /* Home page header, promo strip and marquee */
+  --topbar: #14344c;
+  --subnav: #f2efe8;
+  --strip: #e4dccc;
+  --tape: #14344c;
 
   --success: #14773a;
   --success-tint: #e7f4eb;
-  --warning: #a16207;
+  --warning: #92590a;
   --warning-tint: #fbf2df;
   --danger: #b91c1c;
   --danger-tint: #fbe9e9;
-  --info: #1d4ed8;
-  --info-tint: #e8edfd;
+  --info: #264960;
+  --info-tint: #e8eef1;
 
-  /* Chart series, in fixed order; checked for colour blindness in both themes. */
-  --chart-1: #0b7a52;
-  --chart-2: #1d4ed8;
-  --chart-3: #c75b39;
+  /* Chart series, in fixed order: orange, navy, steel */
+  --chart-1: #e06f24;
+  --chart-2: #14344c;
+  --chart-3: #6b8ba1;
 
-  --elev-sm: 0 1px 2px rgb(16 20 24 / 0.06);
-  --elev-md: 0 6px 16px -4px rgb(16 20 24 / 0.1);
-  --elev-lg: 0 18px 40px -12px rgb(16 20 24 / 0.18);
+  --elev-sm: 0 1px 2px rgb(11 29 45 / 0.06);
+  --elev-md: 0 6px 16px -4px rgb(11 29 45 / 0.1);
+  --elev-lg: 0 18px 40px -12px rgb(11 29 45 / 0.18);
 
   /* shadcn slots */
   --background: var(--paper);
@@ -170,7 +189,7 @@
   --secondary-foreground: var(--ink);
   --muted: var(--paper-200);
   --muted-foreground: var(--ink-500);
-  /* shadcn's `accent` is its subtle hover surface, not Signal Lime */
+  /* shadcn's `accent` is its subtle hover surface, not the orange */
   --accent: var(--paper-200);
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
@@ -180,50 +199,53 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Dark theme — deep charcoal (never pure black), soft warm white, lifted emerald
+   Dark theme — deep navy, cream text, orange accent
    --------------------------------------------------------------------------- */
 .dark {
-  --ink: #f1efe9;
-  --ink-700: #c6cdd4;
-  --ink-500: #939ea8;
-  --ink-300: #646f79;
-  --line: #2a333b;
-  --paper: #101519;
-  --paper-200: #1e262d;
-  --surface: #171d23;
+  --ink: #e4dccc;
+  --ink-700: #d0d8da;
+  --ink-500: #bacad4;
+  --ink-300: #7b97ab;
+  --line: #264960;
+  --paper: #0e2639;
+  --paper-200: #1b3b53;
+  --surface: #14344c;
 
-  /* Grab Green is lifted so it clears 4.5:1 on a dark page; its foreground
-     flips to near-black, because white on this green would only reach 2.8:1 */
-  --primary: #42ae83;
-  --primary-dark: #5cc29a;
-  --primary-tint: #14302a;
+  --primary: #ff914d;
+  --primary-dark: #ffa66d;
+  --primary-tint: #233b4e;
 
-  --brand: #d7f27a;
-  --brand-dark: #c3e063;
+  --brand: #ff914d;
+  --brand-dark: #ffa66d;
 
-  --clay: #d97a58;
-  --clay-700: #e08a6b;
-  --clay-tint: #2e1c16;
+  --clay: #ff914d;
+  --clay-700: #ffa66d;
+  --clay-tint: #2f3540;
 
-  --band: #171d23;
-  --band-foreground: #f1efe9;
+  --band: #1b3b53;
+  --band-foreground: #faf8f4;
+
+  --topbar: #0b1d2d;
+  --subnav: #102a40;
+  --strip: #264960;
+  --tape: #233b4e;
 
   --success: #4ade80;
-  --success-tint: #13301f;
+  --success-tint: #143a37;
   --warning: #e3b341;
-  --warning-tint: #332714;
-  --danger: #f98080;
-  --danger-tint: #341a1a;
-  --info: #7da4f5;
-  --info-tint: #16213b;
+  --warning-tint: #343a31;
+  --danger: #ff9b9b;
+  --danger-tint: #3b2a3c;
+  --info: #bacad4;
+  --info-tint: #264960;
 
-  --chart-1: #2e9d72;
-  --chart-2: #5b82e6;
-  --chart-3: #c96a48;
+  --chart-1: #ff914d;
+  --chart-2: #bacad4;
+  --chart-3: #6f93ad;
 
-  --elev-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --elev-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
-  --elev-lg: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  --elev-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elev-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+  --elev-lg: 0 18px 40px -12px rgb(0 0 0 / 0.55);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -231,7 +253,7 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary-foreground: #08140f;
+  --primary-foreground: #0e2639;
   --secondary: var(--paper-200);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-200);
@@ -240,7 +262,7 @@
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
   --border: var(--line);
-  --input: var(--line);
+  --input: #476176;
   --ring: var(--brand);
 }
 
@@ -276,7 +298,7 @@
     color-scheme: dark;
   }
 
-  /* Every interactive element gets a visible lime ring, so focus reads on
+  /* Every interactive element gets a visible orange ring, so focus reads on
      both light and dark surfaces. docs/04 §10 */
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-background;
@@ -311,7 +333,7 @@
   width: 0.3125rem;
   height: 0.3125rem;
   border-radius: 9999px;
-  background-color: rgb(16 20 24 / 0.35);
+  background-color: rgb(14 38 57 / 0.35);
 }
 
 /* Section eyebrow / stamp label. */
@@ -335,4 +357,19 @@
   transition-property: transform, opacity;
   transition-duration: 480ms;
   transition-timing-function: cubic-bezier(0.34, 1.3, 0.48, 1);
+}
+
+/* Scroll reveals (components/motion) stay visible without the movement. */
+@media print, (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* The home page's brand tapes. The list is rendered twice, so -50% loops. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
 }

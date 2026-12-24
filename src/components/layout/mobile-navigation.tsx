@@ -28,7 +28,12 @@ import { isNavItemActive } from "@/lib/nav";
  * The only client component in the header — it owns the drawer's open state.
  * Everything else in the navbar stays server-rendered.
  */
-export function MobileNavigation() {
+export function MobileNavigation({
+  triggerClassName = "lg:hidden",
+}: {
+  /** Which breakpoint hides the menu button, matching the header's links. */
+  triggerClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -52,7 +57,7 @@ export function MobileNavigation() {
             variant="ghost"
             size="icon"
             aria-label="Open navigation menu"
-            className="lg:hidden"
+            className={triggerClassName}
           />
         }
       >

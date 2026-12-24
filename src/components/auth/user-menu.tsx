@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -36,6 +37,7 @@ const ICONS: Record<AccountMenuItemId, LucideIcon> = {
   listings: Package,
   orders: ClipboardList,
   notifications: Bell,
+  profile: Settings,
 };
 
 const ROLE_LABEL: Record<string, string> = {

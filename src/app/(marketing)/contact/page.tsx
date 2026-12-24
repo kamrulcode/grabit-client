@@ -3,6 +3,7 @@ import { Clock, Mail, MapPin, type LucideIcon } from "lucide-react";
 
 import { ContactForm } from "@/components/contact/contact-form";
 import { Faq } from "@/components/contact/faq";
+import { Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/shared/page-hero";
 import { SocialLinks } from "@/components/shared/social-links";
 import { contactDetails } from "@/config/site";
@@ -29,11 +30,12 @@ export default function ContactPage() {
       />
 
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-7">
+        <Reveal from="left" className="lg:col-span-7">
           <ContactForm />
-        </div>
+        </Reveal>
 
-        <aside className="lg:col-span-5">
+        <Reveal delay={0.1} className="lg:col-span-5">
+        <aside className="h-full">
           <div className="space-y-8 lg:sticky lg:top-24">
             <ul className="divide-y divide-line rounded-md border border-line bg-surface">
               {details.map(({ label, value, Icon }) => (
@@ -50,6 +52,7 @@ export default function ContactPage() {
             <Faq />
           </div>
         </aside>
+        </Reveal>
       </div>
     </>
   );

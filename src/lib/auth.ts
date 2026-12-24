@@ -107,9 +107,13 @@ export const auth = betterAuth({
       // Password policy at the backend boundary (docs/09 §4.2): at least 6
       // characters with at least one uppercase and one lowercase letter. The
       // register form validates the same rules for UX; this is enforcement.
-      if (ctx.path === "/sign-up/email") {
-        const body = ctx.body as { password?: unknown } | undefined;
-        if (!isPasswordAcceptable(body?.password)) {
+      if (ctx.path === "/sign-up/email" || ctx.path === "/change-password") {
+        const body = ctx.body as
+          | { password?: unknown; newPassword?: unknown }
+          | undefined;
+        const chosen =
+          ctx.path === "/change-password" ? body?.newPassword : body?.password;
+        if (!isPasswordAcceptable(chosen)) {
           throw new APIError("BAD_REQUEST", {
             message: PASSWORD_POLICY_MESSAGE,
           });

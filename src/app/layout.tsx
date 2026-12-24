@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 
 import { AssistantLauncher } from "@/components/ai/assistant-launcher";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
@@ -54,6 +55,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${bricolage.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background">
+        {/* Without JavaScript nothing would ever scroll into view. */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <ThemeProvider>
           <a
             href="#main"
@@ -62,8 +67,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Skip to content
           </a>
 
-          <WishlistProvider>{children}</WishlistProvider>
-          <AssistantLauncher />
+          <MotionProvider>
+            <WishlistProvider>{children}</WishlistProvider>
+            <AssistantLauncher />
+          </MotionProvider>
           <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>

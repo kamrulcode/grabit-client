@@ -3,9 +3,12 @@ import { ChartNoAxesColumn, SearchX, ShieldOff, Wallet } from "lucide-react";
 
 import { HowItWorks } from "@/components/home/how-it-works";
 import { TrustSection } from "@/components/home/trust-section";
+import { Reveal } from "@/components/motion/reveal";
+import { hoverLift } from "@/components/motion/styles";
 import { CtaPanel } from "@/components/shared/cta-panel";
 import { PageHero } from "@/components/shared/page-hero";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -55,12 +58,12 @@ export default function AboutPage() {
             align="center"
           />
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {problems.map(({ title, description, Icon }) => (
-              <li key={title} className="h-full rounded-md border border-line bg-surface p-6">
+            {problems.map(({ title, description, Icon }, index) => (
+              <Reveal as="li" key={title} index={index} className={cn("h-full rounded-md border border-line bg-surface p-6", hoverLift)}>
                 <Icon className="size-7 text-clay-700" strokeWidth={1.5} aria-hidden="true" />
                 <h3 className="mt-4 font-display text-lg font-bold text-ink">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-500">{description}</p>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>

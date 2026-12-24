@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f1ff"/><stop offset="1" stop-color="#8fc3e8"/></linearGradient></defs><rect width="600" height="600" fill="url(#bg)"/><g fill="#14344C" font-family="system-ui,sans-serif" font-size="20" font-weight="600"><text x="300" y="44" text-anchor="middle" opacity="0.7">PLACEHOLDER IMAGE</text></g><g transform="rotate(-24 300 300)"><rect x="238" y="80" width="124" height="180" rx="36" fill="#264960"/>
+   <rect x="238" y="340" width="124" height="180" rx="36" fill="#264960"/>
+   <rect x="258" y="96" width="14" height="120" rx="7" fill="#FF914D"/>
+   <circle cx="300" cy="300" r="122" fill="#14344C"/><circle cx="300" cy="300" r="98" fill="#0B1D2D"/>
+   <path d="M300 300v-58M300 300l42 30" stroke="#FAF8F4" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="300" cy="300" r="12" fill="#FF914D"/><rect x="418" y="276" width="20" height="48" rx="8" fill="#0E2639"/></g></svg>

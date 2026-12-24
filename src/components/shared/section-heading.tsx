@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
@@ -32,7 +33,7 @@ export function SectionHeading({
   const inverted = tone === "inverted";
 
   return (
-    <div
+    <Reveal
       className={cn(
         "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         align === "center" && "sm:flex-col sm:items-center",
@@ -92,6 +93,6 @@ export function SectionHeading({
           />
         </Link>
       ) : null}
-    </div>
+    </Reveal>
   );
 }

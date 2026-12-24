@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "@/components/shared/logo";
 import { SocialLinks } from "@/components/shared/social-links";
 import { Button } from "@/components/ui/button";
@@ -11,14 +12,14 @@ export function Footer() {
     <footer className="mt-auto bg-band text-band-foreground">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-          <div className="max-w-sm">
+          <Reveal className="max-w-sm">
             <Logo tone="inverted" />
             <p className="mt-4 text-sm leading-relaxed text-band-foreground/70">
               {siteConfig.description}
             </p>
 
             <SocialLinks tone="inverted" className="mt-6" />
-          </div>
+          </Reveal>
 
           {/*
             docs/04 §6.6 asks for these to collapse into an accordion on
@@ -29,8 +30,9 @@ export function Footer() {
             columns are correct at every breakpoint; revisit with the shadcn
             Accordion if the collapse is wanted.
           */}
-          {footerNav.map((section) => (
-            <nav key={section.title} aria-labelledby={`footer-${section.title}`}>
+          {footerNav.map((section, index) => (
+            <Reveal key={section.title} index={index + 1}>
+            <nav aria-labelledby={`footer-${section.title}`}>
               <h2
                 id={`footer-${section.title}`}
                 className="text-overline uppercase text-brand"
@@ -51,6 +53,7 @@ export function Footer() {
                 ))}
               </ul>
             </nav>
+            </Reveal>
           ))}
         </div>
 

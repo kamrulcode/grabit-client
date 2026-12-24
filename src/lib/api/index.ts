@@ -42,7 +42,11 @@ export type {
 } from "@/lib/api/services/reviews";
 
 export { usersService, toUserProfile } from "@/lib/api/services/users";
-export type { ApiProfile, UserProfile } from "@/lib/api/services/users";
+export type {
+  ApiProfile,
+  ProfileUpdate,
+  UserProfile,
+} from "@/lib/api/services/users";
 
 export {
   ORDER_STATUSES,

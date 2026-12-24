@@ -22,25 +22,25 @@ export async function BuyerStats() {
   return (
     <>
       <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard
+        <StatCard index={0}
           label="Total orders"
           icon={ShoppingBag}
           value={figures ? String(figures.totalOrders) : null}
           hint={figures ? "All orders placed" : missing}
         />
-        <StatCard
+        <StatCard index={1}
           label="Pending orders"
           icon={Clock}
           value={figures ? String(figures.pendingOrders) : null}
           hint={figures ? "Waiting to be confirmed" : missing}
         />
-        <StatCard
+        <StatCard index={2}
           label="Total spending"
           icon={Wallet}
           value={figures ? formatTaka(figures.totalSpent) : null}
           hint={figures ? "Paid orders only" : missing}
         />
-        <StatCard
+        <StatCard index={3}
           label="Wishlist items"
           href="/dashboard/user/wishlist"
           icon={Heart}

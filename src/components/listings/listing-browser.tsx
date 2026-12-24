@@ -15,6 +15,7 @@ import {
   ListingSearch,
   ListingSort,
 } from "@/components/listings/listing-toolbar";
+import { Reveal } from "@/components/motion/reveal";
 import { ListingCard } from "@/components/shared/listing-card";
 import { listingsService } from "@/lib/api";
 import {
@@ -139,9 +140,9 @@ async function ListingResults({
 
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3">
         {listings.map((listing, index) => (
-          <li key={listing.id} className="h-full">
+          <Reveal as="li" key={listing.id} index={index} className="h-full">
             <ListingCard listing={listing} priority={index < 3} />
-          </li>
+          </Reveal>
         ))}
       </ul>
 

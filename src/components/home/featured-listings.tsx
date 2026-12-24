@@ -1,11 +1,15 @@
-import { PackageSearch } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, PackageSearch } from "lucide-react";
 
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ListingGridSkeleton } from "@/components/feedback/skeletons";
-import { ListingCard } from "@/components/shared/listing-card";
-import { SectionHeading } from "@/components/shared/section-heading";
+import { HomeListingCard } from "@/components/home/home-listing-card";
+import { SectionIntro } from "@/components/home/section-intro";
+import { Reveal } from "@/components/motion/reveal";
+import { homeContainer, navyButton } from "@/components/home/styles";
 import { listingsService } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 import type { Listing } from "@/types";
 
@@ -13,14 +17,19 @@ const FEATURED_LIMIT = 8;
 
 function SectionShell({ children }: { children: React.ReactNode }) {
   return (
-    <section id="listings" className="border-b border-line bg-surface py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Fresh on Grabit"
-          title="Featured listings"
-          description="Hand-picked items from approved sellers across Bangladesh."
-          action={{ label: "Explore all listings", href: "/listings" }}
-        />
+    <section id="listings" className="scroll-mt-16 bg-paper pb-14 pt-6">
+      <div className={homeContainer}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <SectionIntro
+            eyebrow="Fresh on Grabit"
+            title="Featured listings"
+            description="Hand-picked items from approved sellers across Bangladesh."
+          />
+          <Link href="/listings" className={cn(navyButton, "h-10 self-start text-xs sm:self-auto")}>
+            Explore all listings
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
         {children}
       </div>
     </section>
@@ -79,11 +88,11 @@ export async function FeaturedListings() {
 
   return (
     <SectionShell>
-      <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+      <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {listings.map((listing, index) => (
-          <li key={listing.id} className="h-full">
-            <ListingCard listing={listing} priority={index < 4} />
-          </li>
+          <Reveal as="li" key={listing.id} index={index} className="h-full">
+            <HomeListingCard listing={listing} eager={index < 4} />
+          </Reveal>
         ))}
       </ul>
     </SectionShell>

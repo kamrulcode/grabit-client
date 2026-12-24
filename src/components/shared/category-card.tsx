@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/reveal";
 import { CategoryIcon } from "@/components/shared/category-icon";
+import { categoryImageFor } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
 import type { CategorySummary } from "@/types";
@@ -19,11 +21,12 @@ export function CategoryCard({
   category: CategorySummary;
   showImage?: boolean;
 }) {
-  const { name, slug, description, listingCount, image } = category;
+  const { name, slug, description, listingCount } = category;
+  const image = categoryImageFor(category);
   return (
     <Link
       href={`/categories/${slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+      className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-md"
     >
       {showImage ? (
         <span className="relative grid aspect-square place-items-center overflow-hidden bg-paper-200 text-primary">
@@ -33,7 +36,7 @@ export function CategoryCard({
               alt=""
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.07]"
             />
           ) : (
             <CategoryIcon slug={slug} className="size-12" strokeWidth={1.5} />
@@ -68,10 +71,10 @@ export function CategoryGrid({
 }) {
   return (
     <ul className={cn("grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6", className)}>
-      {categories.map((category) => (
-        <li key={category.id}>
+      {categories.map((category, index) => (
+        <Reveal as="li" key={category.id} index={index}>
           <CategoryCard category={category} showImage={showImage} />
-        </li>
+        </Reveal>
       ))}
     </ul>
   );

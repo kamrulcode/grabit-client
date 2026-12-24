@@ -16,7 +16,7 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main" className="hidden lg:block">
+    <nav aria-label="Main" className="hidden xl:block">
       <ul className="flex items-center gap-1">
         {mainNav.map((item) => {
           const isActive = isNavItemActive(item.href, pathname);
@@ -27,9 +27,9 @@ export function NavLinks() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative whitespace-nowrap rounded-md px-2 py-2 text-sm xl:px-3 font-medium transition-colors",
+                  "relative whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "text-ink after:absolute after:inset-x-2 after:-bottom-0.5 xl:after:inset-x-3 after:h-0.5 after:rounded-full after:bg-brand after:content-['']"
+                    ? "text-ink after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand after:content-['']"
                     : "text-ink-700 hover:bg-secondary hover:text-ink",
                 )}
               >

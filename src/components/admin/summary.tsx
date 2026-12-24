@@ -41,32 +41,32 @@ export function SummaryCards({ summary }: { summary: Section<AdminSummary> }) {
       ) : null}
 
       <dl className={GRID}>
-        <StatCard
+        <StatCard index={0}
           label="Total users"
           icon={Users}
           value={data ? count(data.users.total) : null}
           hint={data ? breakdown([[data.users.buyers, noun(data.users.buyers, "buyer")], [data.users.sellers, noun(data.users.sellers, "seller")], [data.users.banned, "banned"]]) : missing}
         />
-        <StatCard
+        <StatCard index={1}
           label="Total sellers"
           icon={Store}
           value={data ? count(data.sellers.total) : null}
           hint={data ? breakdown([[data.sellers.approved, "approved"], [data.sellers.pending, "pending"], [data.sellers.rejected, "rejected"], [data.sellers.suspended, "suspended"]]) : missing}
         />
-        <StatCard
+        <StatCard index={2}
           label="Total listings"
           icon={Package}
           value={data ? count(data.listings.total) : null}
           hint={data ? breakdown([[data.listings.approved, "active"], [data.listings.pending, "pending"], [data.listings.sold, "sold"]]) : missing}
         />
-        <StatCard
+        <StatCard index={3}
           label="Total orders"
           icon={ClipboardList}
           value={data ? count(data.orders.total) : null}
           hint={data ? breakdown([[data.orders.delivered, "delivered"], [data.orders.pending, "pending"]]) : missing}
         />
         <div className="grid sm:col-span-2">
-          <StatCard
+          <StatCard index={4}
             label="Total revenue"
             icon={Wallet}
             value={data ? formatTaka(data.revenue.total) : null}

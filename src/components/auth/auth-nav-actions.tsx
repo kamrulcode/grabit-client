@@ -7,6 +7,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   Package,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,12 +26,13 @@ const ICONS: Record<AccountMenuItemId, LucideIcon> = {
   listings: Package,
   orders: ClipboardList,
   notifications: Bell,
+  profile: Settings,
 };
 
 /**
  * Session-aware header actions (docs/04 §6.6).
  *
- * Signed out: Log in + Start selling.
+ * Signed out: Log in + Register.
  * Signed in: the avatar dropdown on desktop, and the same role-resolved
  * entries expanded in place inside the mobile drawer — a nested dropdown
  * inside a drawer is awkward on touch, so the items are listed flat there.
@@ -110,15 +112,16 @@ export function AuthNavActions({
           Log in
         </Link>
         <Link href="/register" className={buttonVariants()}>
-          Start selling
+          Register
         </Link>
       </>
     );
   }
 
-  // Desktop. Reserve the avatar's footprint so the header does not shift.
+  // Desktop. Most visitors are signed out, so reserve the width of the two
+  // links and the header does not shift for them once the session resolves.
   if (isPending) {
-    return <span className="size-11 shrink-0" aria-hidden="true" />;
+    return <span className="size-11 shrink-0 sm:w-40" aria-hidden="true" />;
   }
 
   if (user) {
@@ -131,16 +134,19 @@ export function AuthNavActions({
         href="/login"
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "hidden sm:inline-flex",
+          "hidden rounded-full px-3 text-ink sm:inline-flex",
         )}
       >
         Log in
       </Link>
       <Link
         href="/register"
-        className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "hidden rounded-full text-ink sm:inline-flex",
+        )}
       >
-        Start selling
+        Register
       </Link>
     </>
   );
